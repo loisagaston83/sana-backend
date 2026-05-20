@@ -120,6 +120,7 @@ Fecha: 2026-05-19. Basado en discovery completo (Rondas 1-4).
 - [ ] Venta / inventario de adoquines
 - [ ] HL7 / FHIR
 - [ ] Multi-jurisdicción dinámica (motor de reglas) — hardcoded en MVP
+- Implementación de agentes IA (orquestador, subagentes, state machine runtime, RAG en producción, vector store) — el diseño está documentado en `docs/01-disenar/agentes/` como referencia para V2 (ver ADR-0009)
 
 ---
 
