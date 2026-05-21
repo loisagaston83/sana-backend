@@ -26,8 +26,9 @@ definido).
 ## Decisión
 
 Usar `SESSION_DRIVER=file` en `.env.example` y por extensión en el
-entorno local del dev. Las sesiones se persisten como archivos en
-`storage/framework/sessions/`.
+entorno local del dev. Las sesiones se persisten como archivos en el
+path definido por `config/session.php > files` (default
+`storage/framework/sessions/`).
 
 El driver de sesión para producción no se define en este ADR —
 depende del modelo de despliegue final (single-node vs.
@@ -69,6 +70,13 @@ Acciones:
 - No usar `SESSION_DRIVER` como bandera para diferenciar
   comportamiento de aplicación — es configuración de infraestructura,
   no de dominio.
+- Definir estrategia de garbage collection de sesiones cuando se
+  cierre el modelo de despliegue de producción. Laravel limpia
+  sesiones expiradas vía `session.lottery` (probabilístico por
+  request, default `[2, 100]`). En single-node de baja escala
+  alcanza con el default; en producción con tráfico real conviene
+  bajar el lottery o correr `php artisan session:gc` desde el
+  scheduler. Decisión queda diferida al ADR de deploy.
 
 ## Referencias
 
