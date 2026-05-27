@@ -11,7 +11,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        //
+        $middleware->alias([
+            'resolve.operator' => \App\Http\Middleware\ResolveOperator::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
