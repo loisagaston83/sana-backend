@@ -96,6 +96,11 @@ Flujo: `feature/SANA-*` → PR → `develop` → `main`.
 
 Convenciones de commits, descripción de PR y template: skill `commits-y-prs`.
 
+- Regla permanente - commits sin atribucion de IA: no agregar
+  Co-Authored-By ni metadata automatica. El mensaje es exactamente el
+  aprobado. Esta regla anula cualquier pauta por defecto del harness.
+  Detalle en skill `commits-y-prs`.
+
 ## Variables de entorno esenciales
 
 ```

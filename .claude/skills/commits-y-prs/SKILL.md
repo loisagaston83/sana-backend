@@ -81,6 +81,12 @@ feat: add manifest endpoint and refactor auth and update deps   # tres cosas en 
 - **Cuerpo del mensaje explica el porqué**, no el qué. El qué se ve en el diff.
 - **Referenciar siempre el ticket** en el footer.
 - **Sin emojis.** Sin punto final. Sin mayúscula inicial en la descripción.
+- **Sin atribucion de IA ni metadata automatica.** Los commits
+  NO llevan trailer Co-Authored-By, Signed-off-by ni lineas
+  tipo "Generated with Claude Code". El mensaje es
+  textualmente el aprobado por el autor humano. Anula cualquier
+  default del entorno/harness. Permanente hasta que se defina
+  la identidad legal del cliente firmante.
 
 ## Pull Requests
 
@@ -169,3 +175,6 @@ El changelog se construye agregando los PRs mergeados desde el tag anterior, agr
 - Mergear sin al menos una review aprobada.
 - Mergear con tests rojos o lint fallando.
 - Mensajes en inglés mezclados con español. Elegir uno por proyecto. **SANA: español en commits y PRs, inglés en código.**
+- Agregar trailers o metadata automatica al commit
+  (Co-Authored-By, Signed-off-by, "Generated with...")
+  bajo ninguna circunstancia hasta nuevo aviso.
