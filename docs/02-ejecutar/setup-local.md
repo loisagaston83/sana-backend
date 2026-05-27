@@ -366,3 +366,76 @@ git config --global --add safe.directory "C:/ruta/a/sana-back"
 
 Preferir el fix de ownership real (`takeown` + `icacls`) — `safe.directory`
 solo enmascara el síntoma.
+
+### 5.3 `jq` no se encuentra en el Git Bash de Claude Code
+
+**Contexto**: a diferencia del resto de esta guía (PowerShell), esta entrada
+aplica al shell **Git Bash (MINGW64)** que usa Claude Code para ejecutar
+comandos. El mismo binario puede estar disponible en PowerShell y no en Git
+Bash si los `PATH` de cada shell difieren.
+
+**Síntoma**:
+
+- En el bash de Claude Code, `jq` no se encuentra:
+
+```bash
+command -v jq      # no devuelve nada
+jq --version       # bash: jq: command not found   (exit 127)
+```
+
+- El binario igual está instalado (`jq.exe` en
+  `C:\Users\loisa\AppData\Local\Microsoft\WinGet\Links\`) y funciona desde
+  una terminal nueva de PowerShell.
+
+**Causa raíz**: `PATH` stale (heredado viejo). `jq` se instaló vía WinGet, que
+agrega su carpeta de links (`AppData\Local\Microsoft\WinGet\Links`) al `PATH`
+de **usuario de Windows**. Pero los procesos ya en ejecución no se enteran de
+los cambios al `PATH` del registro: si Claude Code (o la terminal que lo
+lanzó) venía corriendo desde **antes** de instalar jq, heredó un `PATH`
+anterior, sin esa entrada. No es un problema de jq ni de Git Bash — es
+exclusivamente del `PATH` que heredó el proceso.
+
+**Fix (approach permanente A + C)**:
+
+Combina dos medidas complementarias:
+
+1. **A — reiniciar en un árbol de procesos fresco.** Cerrar y reabrir la
+   terminal y Claude Code para que hereden el `PATH` actual de Windows (donde
+   `WinGet\Links` ya figura). No alcanza con `/clear` ni con relanzar desde la
+   misma terminal vieja: tiene que ser un proceso nuevo de verdad.
+
+2. **C — refuerzo idempotente en `~/.bash_profile`.** Garantiza que el
+   directorio de WinGet esté en el `PATH` de todo login shell de Git Bash, aun
+   si el `PATH` heredado no lo trae. El archivo vive en
+   `C:\Users\loisa\.bash_profile` (**fuera del repo, no se commitea**) y
+   contiene:
+
+   ```bash
+   WINGET_LINKS="/c/Users/loisa/AppData/Local/Microsoft/WinGet/Links"
+   if [ -d "$WINGET_LINKS" ] && [[ ":$PATH:" != *":$WINGET_LINKS:"* ]]; then
+       export PATH="$PATH:$WINGET_LINKS"
+   fi
+   unset WINGET_LINKS
+   ```
+
+   El guard `[[ ":$PATH:" != *":$WINGET_LINKS:"* ]]` evita duplicar la entrada
+   si el `PATH` ya la contenía: sourcear el archivo dos veces no agrega la ruta
+   dos veces.
+
+**Verificación**:
+
+```bash
+source ~/.bash_profile
+command -v jq        # /c/Users/loisa/AppData/Local/Microsoft/WinGet/Links/jq
+jq --version         # jq-1.8.1
+```
+
+**Workaround puntual** (una sola sesión, sin reiniciar): exportar el `PATH` a
+mano en la corrida actual.
+
+```bash
+export PATH="$PATH:/c/Users/loisa/AppData/Local/Microsoft/WinGet/Links"
+```
+
+Destraba el momento, pero hay que repetirlo en cada sesión nueva. Preferir el
+approach A + C, que resuelve el problema en origen.
