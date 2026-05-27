@@ -455,6 +455,7 @@ Las REGLA-029 (CRUD de entidades maestras) quedan cubiertas por el trait `Audita
 | Campo | Tipo | Notas |
 |---|---|---|
 | id | bigint PK | |
+| uuid | char(36) unique NOT NULL | `HasUuids` server-side — identificador externo en API (contratos usan `residue_type_uuids`) |
 | code | string | "A", "B", "C" |
 | name | string | "Patogénico Tipo A" |
 | description | text nullable | |

@@ -17,7 +17,7 @@
 | Archivo | Bounded context | Endpoints |
 |---|---|---|
 | [`auth.md`](./auth.md) | Sesión / identidad | `GET /sanctum/csrf-cookie`, `POST /login`, `POST /logout`, `POST /forgot-password`, `POST /reset-password`, `POST /activate`, `POST /activate/resend` |
-| [`account.md`](./account.md) | Cuenta propia | `GET /me`, `GET /me/operators`, `PUT /me/password` |
+| [`account.md`](./account.md) | Cuenta propia | `GET /me`, `GET /me/operators`, `PATCH /me/password` |
 | [`users.md`](./users.md) | Gestión de usuarios | `GET /users`, `POST /users`, `GET /users/{uuid}`, `PATCH /users/{uuid}`, `POST /users/{uuid}/suspend`, `POST /users/{uuid}/reactivate`, `POST /users/{uuid}/resend-activation` |
 | [`generators.md`](./generators.md) | Generadores, Sucursales, Responsables | `GET/POST /generators`, `GET/PATCH/DELETE /generators/{uuid}`, `POST /generators/{uuid}/activate`, `GET/POST /generators/{uuid}/sucursales`, `GET/PATCH/DELETE /sucursales/{uuid}`, `GET/POST /sucursales/{uuid}/responsibles`, `GET/PATCH/DELETE /responsibles/{uuid}` |
 | [`fleet.md`](./fleet.md) | Vehículos y Choferes | `GET/POST /vehicles`, `GET/PATCH/DELETE /vehicles/{uuid}`, `PUT /vehicles/{uuid}/residue-types`, `GET/POST /drivers`, `GET/PATCH/DELETE /drivers/{uuid}` |

@@ -63,7 +63,7 @@ No requieren contexto de operador — el `operator_id` nunca aplica acá.
 
 ---
 
-### PUT /me/password
+### PATCH /me/password
 
 **Middleware:** `[sanctum:sanctum]`
 **Request:**
