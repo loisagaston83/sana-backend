@@ -15,6 +15,8 @@
 | ADR-0009 | Capa de agentes IA — diseño anticipado para V2 | Aceptada |
 | ADR-0010 | Base de datos local en MariaDB compatible con MySQL 8 | Aceptada |
 | ADR-0011 | Driver de sesión = file alineado con infraestructura mínima | Aceptada |
+| ADR-0012 | Spatie teams mode para roles multi-tenant | Aceptada |
+| ADR-0013 | Doble régimen de CAA (Operator + Generator) | Aceptada |
 
 ## Reglas
 
