@@ -129,6 +129,14 @@ CACHE_STORE=file
 - No reproducir contenido de skills en otros archivos. Si una skill ya cubre un tema, referenciala.
 
 <!-- SPECKIT START -->
-For additional context about technologies to be used, project structure,
-shell commands, and other important information, read the current plan
+Feature activa: **001-auth-multi-tenant** (`feature/SANA-1-auth-multi-tenant`)
+Phase 1 (Design & Contracts) completada.
+
+Artefactos de diseño en `.specify/specs/001-auth-multi-tenant/`:
+- `plan.md` — plan técnico, Constitution Check, estructura de código
+- `data-model.md` — modelo de datos reconciliado (users, operators, generators, fleet, plants, Spatie teams)
+- `contracts/` — contratos REST por bounded context (auth, account, users, generators, fleet, plants, catalogs)
+- `quickstart.md` — flujo de validación end-to-end para el Administrativo
+
+Próximo paso: Phase 2 → `/speckit-tasks` para generar `tasks.md`.
 <!-- SPECKIT END -->
