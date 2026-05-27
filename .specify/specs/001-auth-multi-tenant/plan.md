@@ -1,113 +1,151 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: SANA-1 — Auth + multi-tenant + CRUDs base
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feature/SANA-1-auth-multi-tenant` | **Date**: 2026-05-27 | **Spec**: [`spec.md`](./spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
+**Input**: Feature specification from `.specify/specs/001-auth-multi-tenant/spec.md`
 
-**Note**: This template is filled in by the `/speckit-plan` command. See `.specify/templates/plan-template.md` for the execution workflow.
+**Note**: Phase 0 (research) completa en [`research.md`](./research.md). Este plan es la entrada a Phase 1
+(Design & Contracts). El Technical Context y el Constitution Check transcriben decisiones **ya fijadas**
+por la constitución (`.specify/memory/constitution.md`) y los ADRs 0001-0013; no introducen decisiones nuevas.
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+SANA-1 establece la base de identidad, autorización y datos maestros del MVP: (1) autenticación
+cookie-based con Sanctum y resolución del operador activo por request; (2) aislamiento multi-tenant
+estricto por `operator_id`; (3) CRUDs de las entidades maestras (Usuarios, Generadores + Sucursales +
+Responsables, Choferes, Vehículos, Plantas) que el resto del sistema da por existentes.
+
+**Enfoque técnico** (de research §A + §G): Laravel 12 + Sanctum cookie-based + `spatie/laravel-permission`
+en **modo teams** (`team_id = operator_id`, ADR-0012); multi-tenant por columna `operator_id` con trait
+`BelongsToOperator` (global scope + auto-set) y middleware `ResolveOperator` que lee `X-Operator-Id`
+(ADR-0003); autorización siempre por permiso (`$user->can(...)`, nunca por rol); doble régimen de CAA
+Operator/Generator (ADR-0013); bajas lógicas; auditoría con `owen-it/laravel-auditing` incluyendo eventos
+de auth vía custom audits. Las entidades de SANA-1 son **online** (UUID server-side con `HasUuids`); la
+familia Pickup offline (ADR-0007) **no** pertenece a esta feature.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: PHP 8.2+
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: Laravel 12 · `laravel/sanctum` (cookie-based SPA) · `spatie/laravel-permission`
+(teams mode) · `owen-it/laravel-auditing` · `darkaonline/l5-swagger` · `maatwebsite/excel` (no se ejerce en
+SANA-1). *Source:* CLAUDE.md, Constitución Art. I, ADR-0001/0002/0012.
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: MySQL — DB `sana` (MariaDB 11.3+ en local, driver `mysql`, InnoDB + utf8mb4 explícito por
+ADR-0010). `SESSION_DRIVER=file` (ADR-0011, sin tabla `sessions`), `CACHE_STORE=file`,
+`QUEUE_CONNECTION=database`. Sin Redis en MVP.
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: PHPUnit (`php artisan test`). Obligatorios (Constitución Art. IV): aislamiento multi-tenant
+(operador X no ve/modifica datos de Y), permisos (403 sin permiso, 401 sin auth), feature tests para todo
+endpoint que cambia estado, unit tests de Services.
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Servidor Linux (backend API REST). El frontend Vue 3 vive en repo separado
+(`sana-front`). *Source:* research §A, ADR-0001.
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: web service (backend API). Estructura por bounded context (Constitución Art. II).
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: sin objetivos de req/s definidos para SANA-1. SLA global 95% uptime mensual
+(ADR-0008). N/A para el diseño de esta feature.
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: auth cookie-based HttpOnly (sin tokens en JS, REGLA-002); `GET /sanctum/csrf-cookie`
+antes de `POST /login`; aislamiento multi-tenant sin excepciones (REGLA-014); bajas lógicas (REGLA-031);
+timestamps UTC en DB renderizados en `operator.default_timezone`; coordenadas `DECIMAL(10,7)` WGS84.
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: MVP. Crítico para demo Iraola (5-jun-2026). Sin metas de escala; índices por `operator_id`
+para mantener performance (ADR-0003).
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+*GATE: evaluado pre-diseño y re-evaluado post-diseño (Phase 1). Sin violaciones → sin Complexity Tracking.*
 
-[Gates determined based on constitution file]
+| Artículo | Requisito | Estado | Nota |
+|---|---|---|---|
+| I — Stack | Laravel 12 / MySQL / Sanctum + Spatie / queue DB / cache file | ✅ PASS | Sin dependencias fuera de lista; Spatie teams mode justificado por ADR-0012 |
+| II — Arquitectura | FormRequest → Controller (skinny) → Service → Model → Resource; auth en la ruta | ✅ PASS | Diseño de contracts respeta la separación; middleware en grupos de ruta |
+| III — UUIDs offline | dos IDs solo en entidades offline | ✅ PASS (N/A) | SANA-1 no tiene entidades offline; usa `HasUuids` server-side |
+| IV — Tests | aislamiento multi-tenant + permisos obligatorios | ✅ PASS | Comprometidos en quickstart y tasks |
+| V — Reglas de negocio | CAA vencido bloquea operaciones | ✅ PASS | Doble CAA (ADR-0013); captura en SANA-1, bloqueo aplicado por policy |
+| VI — Convenciones | inglés en código, español rioplatense user-facing, permiso por permiso, Pint, UTC, DECIMAL(10,7) | ✅ PASS | Naming inglés prevalece (research §E); error format `{code, message}` |
+| VII — Git y PRs | branch `feature/SANA-N-*`, commits con scope | ✅ PASS | Branch correcta. Flujo de PR (develop vs main) es proceso, no diseño — fuera de Phase 1 |
+| VIII — Won't Have | sin SIMEL/AFIP/RAG/CV/nativa | ✅ PASS | Nada de eso en SANA-1 |
+| IX — Agentes V2 | Services en namespaces extraíbles | ✅ PASS con nota | SANA-1 es plataforma + datos maestros; los namespaces de agente (Trazabilidad/Logistica/Reportes) empiezan a poblarse desde SANA-3/4/5. Services de SANA-1 se organizan por bounded context (Art. II) |
+| X — SDD | flujo spec-kit | ✅ PASS | Esta es la Phase 1 del flujo |
+
+**Resultado:** sin violaciones. No se requiere Complexity Tracking.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+.specify/specs/001-auth-multi-tenant/
+├── plan.md              # Este archivo (Phase 1)
+├── research.md          # Phase 0 (con resoluciones §G)
+├── spec.md              # Spec de la feature
+├── data-model.md        # Phase 1 — entidades SANA-1 reconciliadas
+├── quickstart.md        # Phase 1 — setup + flujo de validación
+└── contracts/           # Phase 1 — contratos por bounded context (Markdown)
+    ├── README.md
+    ├── auth.md
+    ├── account.md
+    ├── users.md
+    ├── generators.md
+    ├── fleet.md
+    ├── plants.md
+    └── catalogs.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+app/
+├── Http/
+│   ├── Controllers/Api/
+│   │   ├── Auth/         # Login, Logout, ForgotPassword, ResetPassword, Activation
+│   │   ├── Account/      # Me, MeOperators, ChangePassword
+│   │   ├── Users/        # User CRUD + suspend/reactivate/resend-activation
+│   │   ├── Generators/   # Generators + Sucursales + Responsibles
+│   │   ├── Fleet/        # Vehicles + Drivers
+│   │   ├── Plants/
+│   │   └── Catalogs/     # ResidueTypes (read-only)
+│   ├── Requests/         # FormRequests (validación por endpoint)
+│   ├── Resources/        # API Resources (forma de salida JSON)
+│   └── Middleware/
+│       └── ResolveOperator.php   # lee X-Operator-Id, valida pertenencia, setea team_id de Spatie
+├── Services/
+│   ├── Auth/             # AuthService, PasswordService, ActivationService, LockoutService
+│   ├── Identity/         # UserService, OperatorContextService
+│   └── MasterData/       # GeneratorService, SucursalService, ResponsibleService,
+│                         #   VehicleService, DriverService, PlantService
+├── Models/
+│   ├── Concerns/
+│   │   └── BelongsToOperator.php  # global scope + auto-set operator_id en creating
+│   └── *.php             # User, Operator, OperatorUser, Generator, GeneratorSucursal, ...
+├── Auth/
+│   └── Permissions.php   # catálogo de permisos en código (ADR-0002)
+└── Policies/
+
+database/
+├── migrations/           # users, operators, operator_user, Spatie (teams), generators, ...
+└── seeders/
+    ├── PermissionSeeder.php   # permisos + 5 roles del sistema (CA-G-09, idempotente)
+    ├── OperatorSeeder.php     # provisión de operators (NC-8)
+    ├── SuperAdminSeeder.php   # primer usuario administrativo (NC-8)
+    └── ResidueTypeSeeder.php  # catálogo de tipos de residuo
 
 tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+├── Feature/              # Auth, MultiTenantIsolation, Permissions, CRUDs
+└── Unit/                 # Services (lógica de negocio)
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: backend API monolítico modular por bounded context (Constitución Art. II).
+Multi-tenant transversal vía trait `BelongsToOperator` + middleware `ResolveOperator` (ADR-0003). Los
+namespaces de Services preparan la extracción de agentes V2 (Art. IX) sin imponerlos donde aún no aplica.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
+> Sin violaciones de constitución. Tabla no aplica.
 
 | Violation | Why Needed | Simpler Alternative Rejected Because |
 |-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+| — | — | — |
