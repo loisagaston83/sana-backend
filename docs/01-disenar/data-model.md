@@ -1,6 +1,7 @@
 # Modelo de datos — SANA MVP
 
 Fecha: 2026-05-19. Emergido del discovery completo (Rondas 1-4).
+Actualizado: 2026-05-27. Reconciliado con resoluciones SANA-1 Phase 1 (NC-1..NC-8, Gate 1, §E).
 
 **Convenciones:**
 - `id` en todas las tablas = `bigint unsigned auto_increment` (interno) + `uuid char(36) unique` (API/offline).
@@ -22,11 +23,17 @@ Fecha: 2026-05-19. Emergido del discovery completo (Rondas 1-4).
 | id | bigint PK | |
 | uuid | char(36) unique | |
 | name | string | |
-| email | string unique | |
-| password | string hashed | |
-| status | enum: active, suspended | |
+| email | string unique | unicidad a nivel sistema (no por operador) |
+| email_verified_at | timestamp nullable | estándar Laravel |
+| password | string nullable hashed | null mientras `pending_activation` [NC-3] |
+| status | enum: active, suspended, pending_activation | tercer valor para flujo de activación [NC-3] |
+| activated_at | timestamp nullable | se setea al completar activación [NC-3] |
+| last_login_at | timestamp nullable | exigido por flujo F1 [§E] |
+| failed_login_attempts | int unsigned default 0 | DB-backed, bloqueo por intentos [NC-4] |
+| locked_until | timestamp nullable | bloqueo 15 min tras 5 intentos [NC-4] |
+| remember_token | string nullable | estándar Laravel |
 | timestamps | | |
-| soft delete | | |
+| soft delete | deleted_at | |
 
 ### operators (tenant principal)
 
@@ -36,8 +43,8 @@ Fecha: 2026-05-19. Emergido del discovery completo (Rondas 1-4).
 | uuid | char(36) unique | |
 | business_name | string | Razón social |
 | cuit | string unique | |
-| caa_number | string nullable | |
-| caa_expires_at | date nullable | |
+| caa_number | string nullable | CAA del Operator (transportista) — ADR-0013 |
+| caa_expires_at | date nullable | vencimiento bloquea operaciones principales (REGLA-042) |
 | municipal_license | string nullable | |
 | provincial_license | string nullable | |
 | default_timezone | string | default: America/Argentina/Buenos_Aires |
@@ -47,15 +54,112 @@ Fecha: 2026-05-19. Emergido del discovery completo (Rondas 1-4).
 | timestamps | | |
 | auditable | | |
 
-### operator_user (pivot)
+### operator_user (pivot enriquecido)
 
 | Campo | Tipo | Notas |
 |---|---|---|
-| operator_id | FK | |
-| user_id | FK | |
+| id | bigint PK | modelo propio `OperatorUser` |
+| operator_id | FK operators | |
+| user_id | FK users | |
+| joined_at | timestamp | fecha de alta del vínculo |
+| status | enum: active, revoked | `revoked` = Admin quitó el acceso (H-USER-04) |
 | timestamps | | |
 
-*(Roles y permisos via Spatie `model_has_roles` + `model_has_permissions`)*
+UNIQUE `(operator_id, user_id)`. Independiente de Spatie: `GET /me/operators` se sirve solo de esta tabla (filtrando `status=active`). Roles y permisos por par (usuario, operador) vía Spatie en modo teams (ADR-0012).
+
+### user_activation_tokens
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | bigint PK | |
+| user_id | FK users | |
+| token | string unique | hash; el valor plano viaja solo en el email |
+| expires_at | timestamp | 48 h [NC-7] |
+| used_at | timestamp nullable | single-use |
+| created_at | timestamp | |
+
+`password_reset_tokens` (estándar Laravel) cubre la recuperación de contraseña; `user_activation_tokens` cubre el flujo de alta con activación por email (48 h, single-use, renovable) [NC-7].
+
+---
+
+## Autorización — Spatie `laravel-permission` en modo teams
+
+`config('permission.teams') = true`. `team_id` se interpreta siempre como `operator_id`. Los **roles** y **permisos** del sistema son globales (`team_id = null`): los 5 roles y el catálogo de permisos se definen una sola vez en seed. El **scope por (usuario, operador)** vive en los pivots de asignación, que llevan `team_id`. — ADR-0012 / NC-1.
+
+### roles
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | bigint PK | |
+| team_id | bigint unsigned nullable | `null` = rol global del sistema |
+| name | string | `Generador`, `Recolector`, `Operador`, `Administrativo`, `Gerencia` |
+| guard_name | string | `web` (Sanctum stateful) |
+| timestamps | | |
+
+UNIQUE `(team_id, name, guard_name)`. Roles fijos, sin custom, poblados por `PermissionSeeder` (idempotente).
+
+### permissions
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | bigint PK | |
+| team_id | bigint unsigned nullable | `null` = permiso global |
+| name | string | p. ej. `user.create`, `generator.activate`, `pickup.create` |
+| guard_name | string | `web` |
+| timestamps | | |
+
+### model_has_roles (lleva `team_id`)
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| role_id | FK roles | |
+| model_type | string | `App\Models\User` |
+| model_id | bigint | = `users.id` |
+| team_id | bigint unsigned | **= `operator_id`** del par (usuario, operador) |
+
+PK `(team_id, role_id, model_id, model_type)`. El mismo usuario puede ser `Administrativo` con `team_id = A` y `Recolector` con `team_id = B`.
+
+### model_has_permissions (lleva `team_id`)
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| permission_id | FK permissions | |
+| model_type | string | |
+| model_id | bigint | |
+| team_id | bigint unsigned | = `operator_id` |
+
+### role_has_permissions
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| permission_id | FK permissions | |
+| role_id | FK roles | |
+
+PK `(permission_id, role_id)`. Sin `team_id` (la relación rol↔permiso es global).
+
+---
+
+## Auditoría — `owen-it/laravel-auditing`
+
+### audits
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | bigint PK | |
+| user_type | string nullable | `App\Models\User` |
+| user_id | bigint nullable | actor |
+| event | string | `created`, `updated`, `deleted` (modelos) **o** `login`, `logout`, `password_changed`, `password_reset`, `account_locked`, `operator_switched` (auth) |
+| auditable_type | string | ver convención sentinel |
+| auditable_id | bigint unsigned | ver convención sentinel |
+| old_values | json | |
+| new_values | json | |
+| url | string nullable | |
+| ip_address | string nullable | |
+| user_agent | string nullable | |
+| tags | string nullable | `auth` para eventos de auth; `master-data` para CRUDs |
+| created_at | timestamp | |
+
+**Convención sentinel para eventos de auth** (no-modelo): `auditable_type = 'auth-event'`, `auditable_id = users.id` del sujeto. Para login fallido sin usuario resuelto: `auditable_id = 0`, email intentado en `new_values.attempted_email`. `tags = 'auth'`. Cubre REGLA-028/030 (login, logout, password_changed, password_reset, account_locked, operator_switched) sin crear tabla nueva.
 
 ---
 
@@ -76,12 +180,15 @@ Fecha: 2026-05-19. Emergido del discovery completo (Rondas 1-4).
 | opds_registration | string nullable | |
 | municipal_license | string nullable | CABA |
 | sisa_code | string nullable | Sector salud |
+| caa_number | string nullable | CAA del Generator [NC-2 / ADR-0013] |
+| caa_issued_at | date nullable | emisión [NC-2] |
+| caa_expires_at | date nullable | vigente requerido para prospect → active (REGLA-035) [NC-2] |
 | status | enum: prospect, active, suspended, inactive | |
 | status_changed_at | timestamp nullable | |
 | status_reason | text nullable | |
 | notes | text nullable | |
 | timestamps | | |
-| soft delete | | |
+| soft delete | deleted_at | |
 | auditable | | |
 
 ### generator_sucursales
@@ -91,6 +198,7 @@ Fecha: 2026-05-19. Emergido del discovery completo (Rondas 1-4).
 | id | bigint PK | |
 | uuid | char(36) unique | |
 | generator_id | FK generators | |
+| operator_id | FK operators | denormalizado — para `BelongsToOperator` sin join [Gate 1] |
 | alias | string | "Sede Central", "Anexo Florida" |
 | address_street | string | |
 | address_number | string | |
@@ -108,7 +216,7 @@ Fecha: 2026-05-19. Emergido del discovery completo (Rondas 1-4).
 | jurisdiction | enum: nacional, baires_provincia, caba, larioja, otro | |
 | active | boolean default true | |
 | timestamps | | |
-| soft delete | | |
+| soft delete | deleted_at | |
 
 ### generator_responsibles
 
@@ -117,12 +225,13 @@ Fecha: 2026-05-19. Emergido del discovery completo (Rondas 1-4).
 | id | bigint PK | |
 | uuid | char(36) unique | |
 | sucursal_id | FK generator_sucursales | |
+| operator_id | FK operators | denormalizado — para multi-tenant directo [Gate 1] |
 | name | string | |
 | dni | string | |
 | role | string nullable | "Jefe de Residuos", "Enfermero a cargo" |
 | phone | string nullable | |
 | email | string nullable | |
-| active | boolean default true | |
+| active | boolean default true | desactivar ≠ borrar |
 | timestamps | | |
 
 ---
@@ -197,6 +306,16 @@ Fecha: 2026-05-19. Emergido del discovery completo (Rondas 1-4).
 | longitude | decimal(10,7) | |
 | active | boolean default true | |
 | timestamps | | |
+| soft delete | deleted_at | baja lógica — requiere sin recepciones activas (H-ADMIN-10) [§E/REGLA-031] |
+
+### plant_residue_type (pivot M:N)
+
+| Campo | Tipo |
+|---|---|
+| plant_id | FK plants |
+| residue_type_id | FK residue_types |
+
+PK `(plant_id, residue_type_id)`. Tipos de residuo que la planta puede tratar (H-ADMIN-10) [Gate 1 — micro-gap 1].
 
 ---
 
@@ -385,6 +504,7 @@ Fecha: 2026-05-19. Emergido del discovery completo (Rondas 1-4).
 | Campo | Tipo | Notas |
 |---|---|---|
 | id | bigint PK | |
+| uuid | char(36) unique NOT NULL | `HasUuids` server-side — identificador externo en contratos |
 | code | string | "A", "B", "C" |
 | name | string | "Patogénico Tipo A" |
 | description | text nullable | |
