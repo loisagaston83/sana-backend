@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Http\Middleware;
 
+use App\Models\Operator;
 use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -20,13 +21,9 @@ class ResolveOperatorTest extends TestCase
     {
         parent::setUp();
 
-        Schema::create('operators', function (Blueprint $table) {
-            $table->id();
-            $table->char('uuid', 36)->unique();
-            $table->string('name');
-            $table->timestamps();
-        });
-
+        // `operators` ya la provee la migración real (T01-B); no recrearla acá.
+        // `operator_user` se sigue creando ad-hoc porque su migración (T01-F)
+        // todavía no existe — deuda conocida para la tabla #5.
         Schema::create('operator_user', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('operator_id');
@@ -42,15 +39,16 @@ class ResolveOperatorTest extends TestCase
     protected function tearDown(): void
     {
         Schema::dropIfExists('operator_user');
-        Schema::dropIfExists('operators');
         parent::tearDown();
     }
 
     private function createOperator(): int
     {
         return (int) DB::table('operators')->insertGetId([
-            'uuid'       => self::UUID,
-            'name'       => 'Test Operator',
+            'uuid' => self::UUID,
+            'business_name' => 'Test Operator',
+            // CUIT sintético solo para satisfacer NOT NULL/unique; no es un CUIT validado.
+            'cuit' => '30-71234567-4',
             'created_at' => now(),
             'updated_at' => now(),
         ]);
@@ -60,10 +58,10 @@ class ResolveOperatorTest extends TestCase
     {
         DB::table('operator_user')->insert([
             'operator_id' => $operatorId,
-            'user_id'     => $userId,
-            'status'      => $status,
-            'created_at'  => now(),
-            'updated_at'  => now(),
+            'user_id' => $userId,
+            'status' => $status,
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
     }
 
@@ -128,7 +126,7 @@ class ResolveOperatorTest extends TestCase
             ->getJson('/test-operator')
             ->assertStatus(200);
 
-        $bound = app(\App\Models\Operator::class);
+        $bound = app(Operator::class);
         $this->assertNotNull($bound);
         $this->assertSame($operatorId, (int) $bound->id);
     }
