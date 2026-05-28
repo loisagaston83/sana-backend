@@ -371,7 +371,7 @@ Scope: `scopeByStatus($query, $status)`.
 ### T03-G — `GeneratorSucursal` [P]
 **Archivo**: `app/Models/GeneratorSucursal.php`
 
-`HasUuids`, `BelongsToOperator`, `SoftDeletes`.
+`HasUuids`, `BelongsToOperator`, `SoftDeletes`, `Auditable`.
 Event `creating`: auto-set `operator_id` desde `generator->operator_id`.
 Relaciones: `generator()`, `responsibles()` (HasMany), `operator()`.
 Casts: `business_hours → array`, `latitude/longitude → decimal`.
@@ -379,7 +379,7 @@ Casts: `business_hours → array`, `latitude/longitude → decimal`.
 ### T03-H — `GeneratorResponsible` [P]
 **Archivo**: `app/Models/GeneratorResponsible.php`
 
-`HasUuids`, `BelongsToOperator`. Sin `SoftDeletes` (baja lógica por `active`, GAP-2).
+`HasUuids`, `BelongsToOperator`, `Auditable`. Sin `SoftDeletes` (baja lógica por `active`, GAP-2; Auditable y SoftDeletes son independientes).
 Event `creating`: auto-set `operator_id` desde `sucursal->operator_id`.
 Relaciones: `sucursal()`, `operator()`.
 Scope: `scopeActive($query)` → `where('active', true)`.
@@ -397,13 +397,13 @@ Appended: `caa_expired`.
 
 `HasUuids`, `BelongsToOperator`, `SoftDeletes`, `Auditable`.
 Casts: `license_expires_at → date`, `weekly_days_off → array`.
-Relaciones: `user()` (BelongsTo, 1:1), `operator()`.
+Relaciones: `user()` (BelongsTo, 1:1 dentro del operador — la relación Eloquent no cambia; cambia la semántica del unique, ver ADR-0014), `operator()`.
 Appended: `license_expired`.
 
 ### T03-K — `Plant` [P]
 **Arquivo**: `app/Models/Plant.php`
 
-`HasUuids`, `BelongsToOperator`, `SoftDeletes`.
+`HasUuids`, `BelongsToOperator`, `SoftDeletes`, `Auditable`.
 Relaciones: `operator()`, `residueTypes()` (BelongsToMany via `plant_residue_type`).
 
 ---
@@ -634,9 +634,9 @@ DELETE /responsibles/{uuid}                     can:generator.update   ← 204, 
 - `list`, `create`, `update`, `softDelete`
 - `create`: edge cases de vinculación de User:
   1. Email nuevo → crea User (`status = pending_activation`), encola activation mail, crea Driver vinculado
-  2. Email existe con rol Recolector → vincula User existente al Driver (1:1 REGLA-037)
+  2. Email existe con rol Recolector y NO es driver del operador activo → vincula User existente al Driver del operador activo (REGLA-037; un user puede ser driver en operadores distintos, ver ADR-0014)
   3. Email existe con rol distinto → lanzar `UserNotRecolectorException` (`code: "user_not_recolector"`)
-  4. Email existe ya vinculado a otro Driver → lanzar `UserAlreadyDriverException` (`code: "user_already_driver"`)
+  4. Email existe ya vinculado a otro Driver **del operador activo** → lanzar `UserAlreadyDriverException` (`code: "user_already_driver"`). Si está vinculado a Drivers de OTROS operadores, vincular al nuevo (caso 2 generalizado, ver ADR-0014).
   Todo en `DB::transaction`.
 
 ### T08-B — Rule `Plate`
@@ -776,7 +776,7 @@ GET    /residue-types                   (solo auth)
 - CRUD Driver — happy path (crea User nuevo con `pending_activation`)
 - Driver con email de usuario existente con rol Recolector → vincula (happy path)
 - Driver con email de usuario con rol distinto → 422 `user_not_recolector`
-- Driver con email ya vinculado a otro Driver → 409 `user_already_driver`
+- Driver con email ya vinculado a otro Driver **del mismo operador** → 409 `user_already_driver`
 - Sin permiso → 403; otro operador → 404
 
 ### T10-F — PlantTest [P]
@@ -839,7 +839,7 @@ Test transversal (CA-G-02/03). Para cada endpoint que cambia estado:
 - Email nuevo → User creado con `pending_activation`, Driver vinculado
 - Email existente con rol Recolector → Driver vinculado al User existente
 - Email existente con rol distinto → excepción `user_not_recolector`
-- Email ya vinculado a otro Driver → excepción `user_already_driver`
+- Email ya vinculado a otro Driver **del mismo operador** → excepción `user_already_driver`
 
 ---
 

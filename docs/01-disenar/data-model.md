@@ -274,7 +274,7 @@ PK `(permission_id, role_id)`. Sin `team_id` (la relación rol↔permiso es glob
 |---|---|---|
 | id | bigint PK | |
 | uuid | char(36) unique | |
-| user_id | FK users, unique | 1:1 con User |
+| user_id | FK users | 1:1 con User dentro del operador (unique compuesto en migración, ver `.specify/specs/001-auth-multi-tenant/data-model.md` + ADR-0014) |
 | operator_id | FK operators | |
 | first_name, last_name | string | |
 | dni | string | |

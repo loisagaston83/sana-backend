@@ -46,7 +46,7 @@ Línea de tarifa de un Contract. Conceptos posibles: `per_pickup`, `per_kg_typeA
 Etapa última del flujo: tratamiento que torna inocuo al residuo o destino monetizable (adoquines/baldosas). En el modelo es un estado del lote + evento de cierre. **Etapa 5: zona gris, pendiente de definición del cliente (P43-P48).**
 
 **Driver**
-Chofer del Operador (rol Recolector). Tiene atributos operativos: licencia, training de hazmat, zona preferida, días libres. Asociado 1:1 a User para login en PWA. Entidad separada de User.
+Chofer del Operador (rol Recolector). Tiene atributos operativos: licencia, training de hazmat, zona preferida, días libres. Asociado 1:1 a User **dentro de cada operador** para login en PWA (un mismo User puede ser Chofer en operadores distintos, ver ADR-0014). Entidad separada de User.
 
 ---
 

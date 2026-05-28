@@ -251,7 +251,7 @@ con esta convención sentinel:
   (p. ej. suspensión, que igualmente queda como `updated` del modelo `User` + opcionalmente custom).
 
 Las REGLA-029 (CRUD de entidades maestras) quedan cubiertas por el trait `Auditable` estándar en
-`User`, `Operator`, `Generator`, `Vehicle`, `Driver` (y los modelos marcados `auditable`).
+`User`, `Operator`, `Generator`, `GeneratorSucursal`, `GeneratorResponsible`, `Vehicle`, `Driver`, `Plant` (y los modelos marcados `auditable`).
 
 ---
 
@@ -388,7 +388,7 @@ Las REGLA-029 (CRUD de entidades maestras) quedan cubiertas por el trait `Audita
 |---|---|---|
 | id | bigint PK | |
 | uuid | char(36) unique | |
-| user_id | FK users **unique** | **1:1** con un User de rol Recolector (REGLA-037) |
+| user_id | FK users | 1:1 con un User de rol Recolector **dentro del operador activo** (REGLA-037; unique compuesto `(operator_id, user_id)` — un user puede ser driver en N operadores, ver ADR-0014) |
 | operator_id | FK operators | `BelongsToOperator` |
 | first_name | string | |
 | last_name | string | |
@@ -512,7 +512,7 @@ active ──(Admin quita acceso)──▶ revoked
 | REGLA-040 | coordenadas `DECIMAL(10,7)` | migración + FormRequest |
 | CA-G-08 | email unique a nivel sistema bajo concurrencia | índice unique DB + manejo 422/ofrecer vínculo (REGLA-027) |
 | REGLA-035 | `prospect→active` requiere responsible.active + CAA Generator vigente | `GeneratorService` |
-| REGLA-037 | Driver 1:1 con User Recolector | índice unique `drivers.user_id` |
+| REGLA-037 | Driver 1:1 con User Recolector dentro del operador (1:N global) | índice unique compuesto `drivers.(operator_id, user_id)` (`idx_drivers_operator_user`); ver ADR-0014 |
 | REGLA-016/020 | rol por (usuario, operador) | Spatie teams (`team_id = operator_id`) |
 
 ---
@@ -575,6 +575,7 @@ CREATE INDEX idx_audits_auditable         ON audits(auditable_type, auditable_id
 
 // HasUuids (Laravel) — UUID generado en server (todas las entidades SANA-1 son online, ADR-0007)
 
-// OwenIt\Auditing\Auditable — en: User, Operator, Generator, Vehicle, Driver
+// OwenIt\Auditing\Auditable — en: User, Operator, Generator, GeneratorSucursal,
+//   GeneratorResponsible, Vehicle, Driver, Plant
 //   + custom audits para eventos de auth (sentinel 'auth-event', §3)
 ```

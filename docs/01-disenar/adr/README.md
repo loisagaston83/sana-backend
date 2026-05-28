@@ -17,6 +17,7 @@
 | ADR-0011 | Driver de sesión = file alineado con infraestructura mínima | Aceptada |
 | ADR-0012 | Spatie teams mode para roles multi-tenant | Aceptada |
 | ADR-0013 | Doble régimen de CAA (Operator + Generator) | Aceptada |
+| ADR-0014 | Cardinalidad Driver↔User — 1:N global, 1:1 por operador | Aceptada |
 
 ## Reglas
 

@@ -137,7 +137,7 @@ Cada historia está **etiquetada con prioridad** según necesidad para el demo d
 
 **Criterios de aceptación:**
 - El alta de Chofer requiere nombre, número de licencia y fecha de vencimiento
-- El alta crea o vincula a un usuario con rol Recolector (1:1 con la entidad Chofer)
+- El alta crea o vincula a un usuario con rol Recolector (1:1 dentro del operador activo; un mismo usuario puede ser Chofer en N operadores)
 - El sistema captura fecha de capacitación en materiales peligrosos y días libres declarados
 - Un Chofer con licencia vencida no puede ser asignado a rutas (validación se ejecuta en SANA-3, dato se captura acá)
 - La baja del Chofer requiere que no tenga rutas activas asignadas
@@ -362,7 +362,7 @@ Estas reglas son **invariantes del sistema** referenciadas por las historias de 
 ### Auditoría
 
 - **REGLA-028** — Toda operación de login, logout, cambio de contraseña, recuperación de contraseña y bloqueo por intentos fallidos queda registrada en log de auditoría con timestamp, usuario actor y resultado
-- **REGLA-029** — Toda creación, modificación y baja de entidad maestra (Usuario, Generador, GeneratorResponsible, Chofer, Vehículo, Planta) queda en log de auditoría
+- **REGLA-029** — Toda creación, modificación y baja de entidad maestra (Usuario, Generador, GeneratorSucursal, GeneratorResponsible, Chofer, Vehículo, Planta) queda en log de auditoría
 - **REGLA-030** — Todo cambio de operador activo queda en log de auditoría
 
 ### CRUDs y datos maestros
@@ -373,7 +373,7 @@ Estas reglas son **invariantes del sistema** referenciadas por las historias de 
 - **REGLA-034** — El CUIT de un Generador debe validarse con dígito verificador antes de aceptar el alta
 - **REGLA-035** — Un Generador se crea siempre en estado `prospect` y requiere al menos un GeneratorResponsible designado + CAA vigente para pasar a `active`
 - **REGLA-036** — Solo GeneratorResponsibles en estado `active` aparecen como opciones para firmar troqueles (consumido por SANA-4)
-- **REGLA-037** — Un Chofer está vinculado 1:1 a un usuario con rol Recolector
+- **REGLA-037** — Un Chofer está vinculado a un usuario con rol Recolector. Un mismo usuario puede ser Chofer en N operadores; dentro de cada operador la relación user↔driver es 1:1. Ver ADR-0014.
 - **REGLA-038** — Un Chofer con licencia vencida no puede ser asignado a Rutas — la validación se ejecuta en SANA-3, el dato del vencimiento se captura acá
 - **REGLA-039** — Un Vehículo con CAA, seguro o VTV vencidos no puede ser asignado a Rutas — la validación se ejecuta en SANA-3, los datos se capturan acá
 - **REGLA-040** — Las coordenadas GPS de cualquier entidad (Generador.sucursal, Planta) se almacenan con precisión de 7 decimales (WGS84)

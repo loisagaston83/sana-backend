@@ -306,7 +306,7 @@ nunca viaja en el body.
 }
 ```
 > `user_email`: si el email ya existe en el sistema con rol `Recolector`, se vincula el User existente
-> al Chofer (1:1, REGLA-037). Si no existe, se crea el User con `status = pending_activation` y se
+> al Chofer del operador activo (1:1 dentro del operador, REGLA-037; un user puede ser Chofer en N operadores, ver ADR-0014). Si no existe, se crea el User con `status = pending_activation` y se
 > envía email de activación.
 
 **Response 201:**
@@ -334,7 +334,7 @@ nunca viaja en el body.
 |---|---|
 | 401 | Sin auth |
 | 403 | Sin permiso `driver.create` |
-| 409 | `user_email` ya vinculado a otro Chofer — `code: "user_already_driver"` (REGLA-037) |
+| 409 | `user_email` ya vinculado a otro Chofer **del operador activo** — `code: "user_already_driver"` (REGLA-037) |
 | 422 | Datos inválidos |
 
 ---

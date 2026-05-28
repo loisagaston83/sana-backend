@@ -255,7 +255,7 @@ Este flujo cubre las cuatro entidades maestras necesarias para operar el sistema
 
 | Campo | Validación / regla |
 |---|---|
-| `user_id` | Vinculado a un User 1:1 (relación uno a uno) |
+| `user_id` | Vinculado a un User. 1:1 dentro del operador (un user puede ser Chofer en N operadores, ver ADR-0014) |
 | `numero_licencia` | Único, requerido |
 | `vencimiento_licencia` | Requerido. Alerta 30 días antes |
 | `training_hazmat_fecha` | Fecha de última capacitación en materiales peligrosos |
@@ -434,7 +434,7 @@ El Admin gestiona todos los datos de usuario (nombre, email, rol, operadores). U
 - `generators` — generadores de residuos
 - `generator_sucursales` — puntos físicos de recolección
 - `generator_responsibles` — personas habilitadas para firmar troqueles (CRUD acá, firma en SANA-4)
-- `drivers` — choferes (1:1 con users)
+- `drivers` — choferes (1:1 con users dentro del operador; un user puede ser chofer en N operadores, ver ADR-0014)
 - `vehicles` — vehículos
 - `vehicle_residue_type` — pivot n:m vehículo ↔ tipo de residuo permitido
 - `plants` — plantas de tratamiento
