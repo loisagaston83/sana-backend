@@ -4,10 +4,8 @@ namespace Tests\Feature\Http\Middleware;
 
 use App\Models\Operator;
 use App\Models\User;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -21,16 +19,8 @@ class ResolveOperatorTest extends TestCase
     {
         parent::setUp();
 
-        // `operators` ya la provee la migración real (T01-B); no recrearla acá.
-        // `operator_user` se sigue creando ad-hoc porque su migración (T01-F)
-        // todavía no existe — deuda conocida para la tabla #5.
-        Schema::create('operator_user', function (Blueprint $table) {
-            $table->id();
-            $table->unsignedBigInteger('operator_id');
-            $table->unsignedBigInteger('user_id');
-            $table->enum('status', ['active', 'revoked'])->default('active');
-            $table->timestamps();
-        });
+        // Tanto `operators` (T01-B) como `operator_user` (T01-F) las provee la
+        // migración real; ya no se recrean ad-hoc acá.
 
         $this->app['router']->get('/test-operator', fn () => response()->json(['ok' => true]))
             ->middleware('resolve.operator');
@@ -38,7 +28,8 @@ class ResolveOperatorTest extends TestCase
 
     protected function tearDown(): void
     {
-        Schema::dropIfExists('operator_user');
+        // Ya no se requieren drops ad-hoc: tanto `operators` (T01-B) como
+        // `operator_user` (T01-F) las gestiona RefreshDatabase.
         parent::tearDown();
     }
 
@@ -59,6 +50,7 @@ class ResolveOperatorTest extends TestCase
         DB::table('operator_user')->insert([
             'operator_id' => $operatorId,
             'user_id' => $userId,
+            'joined_at' => now(),
             'status' => $status,
             'created_at' => now(),
             'updated_at' => now(),
