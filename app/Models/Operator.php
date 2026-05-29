@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Str;
 
 /**
@@ -50,5 +51,27 @@ class Operator extends BaseAuditableModel
     protected function auditOperatorScopeId()
     {
         return $this->id;
+    }
+
+    /**
+     * Usuarios con membresía ACTIVA en este operador (ADR-0017 D2).
+     * Para todos (activos + revocados) usar allUsers().
+     */
+    public function users(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'operator_user')
+            ->withPivot('status', 'joined_at')
+            ->withTimestamps()
+            ->wherePivot('status', 'active');
+    }
+
+    /**
+     * Todas las membresías del operador (activas + revocadas), sin filtrar por status.
+     */
+    public function allUsers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'operator_user')
+            ->withPivot('status', 'joined_at')
+            ->withTimestamps();
     }
 }

@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -59,5 +60,27 @@ class User extends Authenticatable implements Auditable
     public function generateTags(): array
     {
         return [(string) $this->id];
+    }
+
+    /**
+     * Operadores a los que el usuario pertenece con membresía ACTIVA (ADR-0017 D2).
+     * Para todas (activas + revocadas) usar allOperators().
+     */
+    public function operators(): BelongsToMany
+    {
+        return $this->belongsToMany(Operator::class, 'operator_user')
+            ->withPivot('status', 'joined_at')
+            ->withTimestamps()
+            ->wherePivot('status', 'active');
+    }
+
+    /**
+     * Todas las membresías del usuario (activas + revocadas), sin filtrar por status.
+     */
+    public function allOperators(): BelongsToMany
+    {
+        return $this->belongsToMany(Operator::class, 'operator_user')
+            ->withPivot('status', 'joined_at')
+            ->withTimestamps();
     }
 }
