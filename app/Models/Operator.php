@@ -4,18 +4,24 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+use OwenIt\Auditing\Auditable as AuditableTrait;
+use OwenIt\Auditing\Contracts\Auditable;
 
 /**
  * Operator — tenant raíz del sistema (data-model §1).
  *
- * Forma "bare" (T03 ciclo #1a): persistencia + auto-gen de uuid + cast de
- * caa_expires_at. NO lleva BelongsToOperator (ES el scope, no pertenece a uno)
- * ni el trait Auditable todavía (se aplica en un ciclo posterior).
+ * Persistencia + auto-gen de uuid + cast de caa_expires_at (T03 ciclo #1a).
+ * Auditoría vía owen-it/laravel-auditing (T03 ciclo #1b — ADR-0015): como
+ * Operator es la raíz del tenant, generateTags() devuelve su PROPIO id como
+ * tag de scope (alimenta idx_audits_tags). NO lleva BelongsToOperator (ES el
+ * scope, no pertenece a uno).
  *
  * `uuid` no es asignable en masa: se genera en el hook creating si viene vacío.
  */
-class Operator extends Model
+class Operator extends Model implements Auditable
 {
+    use AuditableTrait;
+
     protected $fillable = [
         'business_name',
         'cuit',
@@ -40,5 +46,14 @@ class Operator extends Model
                 $operator->uuid = (string) Str::uuid();
             }
         });
+    }
+
+    /**
+     * Tag de scope del audit trail. Operator es la raíz del tenant: su tag
+     * es su propio id (owen-it lo persiste como string vía implode en `tags`).
+     */
+    public function generateTags(): array
+    {
+        return [(string) $this->id];
     }
 }
