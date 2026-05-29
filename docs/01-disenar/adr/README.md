@@ -18,6 +18,9 @@
 | ADR-0012 | Spatie teams mode para roles multi-tenant | Aceptada |
 | ADR-0013 | Doble régimen de CAA (Operator + Generator) | Aceptada |
 | ADR-0014 | Cardinalidad Driver↔User — 1:N global, 1:1 por operador | Aceptada |
+| ADR-0015 | Adopción de owen-it/laravel-auditing para auditoría de entidades de dominio | Aceptada |
+| ADR-0016 | Precedencia de operator_id en el trait BelongsToOperator | Aceptada |
+| ADR-0017 | User como entidad global con pertenencia N:N a operadores | Aceptada |
 
 ## Reglas
 
