@@ -3,6 +3,7 @@
 namespace App\Models\Concerns;
 
 use App\Exceptions\CrossTenantAssignmentException;
+use App\Models\Operator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -13,10 +14,10 @@ trait BelongsToOperator
         // Global scope: evaluated lazily at query time, not at boot time.
         // Check is deferred so seeder/console contexts without a bound operator work fine.
         static::addGlobalScope('operator', function (Builder $query) {
-            if (app()->bound(\App\Models\Operator::class)) {
+            if (app()->bound(Operator::class)) {
                 $query->where(
-                    $query->getModel()->getTable() . '.operator_id',
-                    app(\App\Models\Operator::class)->id
+                    $query->getModel()->getTable().'.operator_id',
+                    app(Operator::class)->id
                 );
             }
         });
@@ -40,8 +41,8 @@ trait BelongsToOperator
                     throw CrossTenantAssignmentException::conflict(get_class($model), $explicit, $parentOperatorId);
                 }
 
-                if (app()->bound(\App\Models\Operator::class)) {
-                    $boundId = app(\App\Models\Operator::class)->id;
+                if (app()->bound(Operator::class)) {
+                    $boundId = app(Operator::class)->id;
                     if ((int) $boundId !== (int) $parentOperatorId) {
                         // Bindeado ≠ padre → mismo guardrail cross-tenant.
                         throw CrossTenantAssignmentException::conflict(get_class($model), $boundId, $parentOperatorId);
@@ -56,9 +57,9 @@ trait BelongsToOperator
 
             $explicit = $model->operator_id;
 
-            if (app()->bound(\App\Models\Operator::class)) {
+            if (app()->bound(Operator::class)) {
                 // N3 — request context: el operator bindeado es soberano.
-                $boundId = app(\App\Models\Operator::class)->id;
+                $boundId = app(Operator::class)->id;
 
                 if ($explicit === null) {
                     $model->operator_id = $boundId;
