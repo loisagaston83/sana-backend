@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Models;
 
+use App\Exceptions\CrossTenantAssignmentException;
 use App\Models\Generator;
 use App\Models\Operator;
 use Carbon\CarbonInterface;
@@ -154,5 +155,96 @@ class GeneratorTest extends TestCase
             'status_changed_at debe castearse a datetime, no string'
         );
         $this->assertSame('2026-05-29 14:30:00', $generator->status_changed_at->format('Y-m-d H:i:s'));
+    }
+
+    // ========================================================================
+    // ADR-0016 — multi-tenant (BelongsToOperator) ciclo #2b.
+    //
+    // Tests sobre el Generator REAL (no el dummy del trait). En RED el trait
+    // NO está aplicado a Generator todavía. El operator_id que se use (bindeado
+    // o explícito) corresponde SIEMPRE a un Operator persistido, para que un
+    // eventual fallo sea por la lógica del trait y no por la FK.
+    // ========================================================================
+
+    /**
+     * Atributos válidos de Generator SIN operator_id (lo controla cada test de
+     * tenancy). Sin uuid (auto-gen) y con los 3 enums NOT NULL.
+     */
+    private function tenancyAttributes(array $overrides = []): array
+    {
+        return array_merge([
+            'business_name' => 'Generador tenancy',
+            'cuit' => '30-'.random_int(10000000, 99999999).'-0',
+            'category' => 'hospital',
+            'size' => 'medium',
+            'sector' => 'private',
+        ], $overrides);
+    }
+
+    #[Test]
+    public function n3_auto_setea_operator_id_desde_el_bindeado(): void
+    {
+        $operator = Operator::create(['business_name' => 'Op bindeado', 'cuit' => '30-71210001-0']);
+        $this->app->instance(\App\Models\Operator::class, $operator);
+
+        $generator = Generator::create($this->tenancyAttributes(['cuit' => '30-71210002-9']));
+
+        $this->assertSame($operator->id, $generator->operator_id, 'operator_id debe auto-setearse desde el Operator bindeado (N3)');
+    }
+
+    #[Test]
+    public function n3_operator_id_explicito_distinto_del_bindeado_tira_excepcion(): void
+    {
+        $bindeado = Operator::create(['business_name' => 'Op bindeado', 'cuit' => '30-71210003-7']);
+        $otro = Operator::create(['business_name' => 'Otro operador', 'cuit' => '30-71210004-5']);
+        $this->app->instance(\App\Models\Operator::class, $bindeado);
+
+        // El catch captura SOLO CrossTenantAssignmentException. Si saltara otra
+        // (p. ej. QueryException de FK) NO se captura → el test falla con esa
+        // excepción no manejada, evidenciando que el guardrail no actuó.
+        $caught = false;
+        try {
+            Generator::create($this->tenancyAttributes([
+                'cuit' => '30-71210005-3',
+                'operator_id' => $otro->id,
+            ]));
+        } catch (CrossTenantAssignmentException $e) {
+            $caught = true;
+        }
+
+        $this->assertTrue($caught, 'debía tirar CrossTenantAssignmentException (explícito ≠ bindeado, N3)');
+        // El guardrail actúa en creating, ANTES del INSERT: no debe quedar row.
+        $this->assertDatabaseCount('generators', 0);
+    }
+
+    #[Test]
+    public function n4_respeta_operator_id_explicito_sin_bindeado(): void
+    {
+        $operator = Operator::create(['business_name' => 'Op explícito', 'cuit' => '30-71210006-1']);
+
+        $generator = Generator::create($this->tenancyAttributes([
+            'cuit' => '30-71210007-0',
+            'operator_id' => $operator->id,
+        ]));
+
+        $this->assertSame($operator->id, $generator->operator_id, 'sin bindeado, el operator_id explícito debe respetarse (N4)');
+    }
+
+    #[Test]
+    public function n4_sin_bindeado_ni_explicito_tira_excepcion(): void
+    {
+        // El catch captura SOLO CrossTenantAssignmentException. En RED (sin
+        // trait) salta QueryException de FK NOT NULL, que NO se captura → el
+        // test falla con esa excepción no manejada. En GREEN el trait tira la
+        // excepción correcta en creating, antes del INSERT.
+        $caught = false;
+        try {
+            Generator::create($this->tenancyAttributes(['cuit' => '30-71210008-8']));
+        } catch (CrossTenantAssignmentException $e) {
+            $caught = true;
+        }
+
+        $this->assertTrue($caught, 'debía tirar CrossTenantAssignmentException (sin bindeado ni explícito, N4)');
+        $this->assertDatabaseCount('generators', 0);
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToOperator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
@@ -21,6 +22,7 @@ use Illuminate\Support\Str;
  */
 class Generator extends Model
 {
+    use BelongsToOperator;
     use SoftDeletes;
 
     protected $fillable = [
