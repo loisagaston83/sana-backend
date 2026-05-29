@@ -39,12 +39,13 @@ return new class extends Migration
             //  - residue_type_id restrictOnDelete (pata catálogo).
             //  - SIN operator_id: plant_id ya scopea por tenant
             //    transitivamente vía plants.operator_id.
-            //  - SIN timestamps. Nota: Plant NO tiene Auditable a
-            //    nivel modelo (T03-K), por lo que el sync de este
-            //    pivot NO queda auditado por reflejo. Decisión
-            //    aceptada (gate Q10): respetar spec literal, NO
-            //    agregar timestamps por compensar la ausencia de
-            //    Auditable — eso sería decisión separada y debería
+            //  - SIN timestamps. Nota: Plant ES Auditable a nivel
+            //    modelo desde REGLA-029 (commit e655a7f), pero el sync
+            //    de este pivot NO queda auditado por reflejo: owen-it no
+            //    audita el attach/detach de belongsToMany. Decisión
+            //    aceptada (gate Q10): respetar spec literal, NO agregar
+            //    timestamps por compensar la falta de auditoría del
+            //    pivot — eso sería decisión separada y debería
             //    aplicarse también a vehicle_residue_type para
             //    mantener paridad.
             //

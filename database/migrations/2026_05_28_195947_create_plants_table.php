@@ -36,11 +36,12 @@ return new class extends Migration
             // bounded contexts exigen capturar habilitación municipal/
             // provincial, se agrega en migración posterior.
             //
-            // SIN Auditable a nivel modelo (T03-K solo declara HasUuids,
-            // BelongsToOperator, SoftDeletes — única entidad de dominio
-            // sin Auditable en SANA-1). No afecta schema; lo notamos
-            // acá para que el sync de plant_residue_type no se considere
-            // "auditado vía Plant" por reflejo.
+            // Plant ES Auditable a nivel modelo desde REGLA-029 (commit
+            // e655a7f), que incorporó Plant + GeneratorSucursal +
+            // GeneratorResponsible al trait Auditable. No afecta schema;
+            // lo notamos acá porque, aun siendo Plant auditable, el sync
+            // de plant_residue_type NO queda auditado por reflejo: owen-it
+            // no audita el attach/detach de relaciones belongsToMany.
             //
             // Motor/charset explícitos por ADR-0010 (patrón T01).
             $table->engine = 'InnoDB';
