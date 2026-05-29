@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\BelongsToOperator;
+use App\Models\Concerns\HasUuid;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+/**
+ * GeneratorSucursal — sucursal/sede de un Generator. Entidad TRANSITIVA: cuelga
+ * del Generator (FK generator_id), NO directo del Operator.
+ *
+ * operator_id está DENORMALIZADO (Gate 1) para que el global scope de
+ * BelongsToOperator filtre sin JOIN. La invariante operator_id ==
+ * generator.operator_id la garantiza el mecanismo N4-padre del trait:
+ * tenantParentRelation() => 'generator' hace que el operator_id se HEREDE del
+ * padre en creating (padre autoritativo, ADR-0016 / patrón 11).
+ *
+ * Tag de auditoría = operator_id, SIN override (igual que los hijos directos
+ * Generator/Vehicle/Plant/Driver). business_hours es json nullable → cast
+ * 'array'. lat/long decimal(10,7) NOT NULL; NO se castean (precedente Vehicle/
+ * Plant). jurisdiction enum sin default. SIN inverso Generator::sucursales() (YAGNI).
+ *
+ * `uuid` no es asignable en masa: se genera en el hook creating si viene vacío.
+ */
+class GeneratorSucursal extends BaseAuditableModel
+{
+    use BelongsToOperator;
+    use HasFactory;
+    use HasUuid;
+    use SoftDeletes;
+
+    // Eloquent pluralizaría a "generator_sucursals"; la tabla es "generator_sucursales".
+    protected $table = 'generator_sucursales';
+
+    protected $fillable = [
+        'generator_id',
+        'operator_id',
+        'alias',
+        'address_street',
+        'address_number',
+        'address_apartment',
+        'address_city',
+        'address_province',
+        'address_postal_code',
+        'latitude',
+        'longitude',
+        'phone',
+        'contact_email',
+        'business_hours',
+        'pickup_window',
+        'special_instructions',
+        'jurisdiction',
+        'active',
+    ];
+
+    protected $casts = [
+        'business_hours' => 'array',
+        'active' => 'boolean',
+    ];
+
+    /**
+     * Padre de tenancy: el operator_id se hereda del Generator (N4-padre).
+     */
+    public function tenantParentRelation(): ?string
+    {
+        return 'generator';
+    }
+
+    /**
+     * Generator padre de esta sucursal.
+     */
+    public function generator(): BelongsTo
+    {
+        return $this->belongsTo(Generator::class);
+    }
+}
