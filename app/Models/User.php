@@ -7,11 +7,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use OwenIt\Auditing\Auditable as AuditableTrait;
+use OwenIt\Auditing\Contracts\Auditable;
 
-class User extends Authenticatable
+class User extends Authenticatable implements Auditable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
+    use AuditableTrait;
 
     /**
      * The attributes that are mass assignable.
@@ -45,5 +48,16 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Tag de scope del audit trail. User es entidad global (ADR-0017): su tag
+     * es su PROPIO id, no un operator_id (no tiene; pertenece a N operadores).
+     * Método de clase: gana sobre el generateTags() del trait de owen-it sin
+     * necesidad de insteadof.
+     */
+    public function generateTags(): array
+    {
+        return [(string) $this->id];
     }
 }
