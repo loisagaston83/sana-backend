@@ -259,6 +259,11 @@ php artisan vendor:publish --provider="OwenIt\Auditing\AuditingServiceProvider" 
 Verificar que la migración de `audits` incluye el campo `tags`.
 Si no, crear migración de alteración para agregar `tags string nullable` + índice `idx_audits_tags`.
 
+> **Estado (V16 / sesión T01-N):** Cerrado.
+> - Infra jobs/sanctum: verificada — `jobs`/`job_batches`/`failed_jobs` por skeleton (`0001_01_01_000002`), `personal_access_tokens` por Sanctum publicada. Sin acción de código.
+> - Tabla `audits`: creada — owen-it/laravel-auditing 14.0.3 (ADR-0015), schema default + `tags` presente + índice `idx_audits_tags`. Commit `b6c891b`.
+> - Trait `Auditable` sobre las 8 entidades: NO incluido acá — corresponde a T03 (ADR-0015, T03-G/H/K). La tabla es infra de T01; el trait es comportamiento de T03.
+
 ---
 
 ## T02 — Seeders [BLOQ: T01 completo]
