@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToOperator;
 use App\Models\Concerns\HasUuid;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -49,4 +50,14 @@ class Vehicle extends BaseAuditableModel
         'vtv_expires_at' => 'date',
         'allowed_states' => 'array',
     ];
+
+    /**
+     * Tipos de residuo que este vehículo está habilitado a transportar.
+     * Pivote PURO vehicle_residue_type (PK compuesta, sin status/timestamps):
+     * belongsToMany simple, sin wherePivot (no es la convención activas/all).
+     */
+    public function residueTypes(): BelongsToMany
+    {
+        return $this->belongsToMany(ResidueType::class, 'vehicle_residue_type');
+    }
 }
