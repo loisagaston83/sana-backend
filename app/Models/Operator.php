@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasUuid;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Support\Str;
 
 /**
  * Operator — tenant raíz del sistema (data-model §1).
@@ -18,6 +18,8 @@ use Illuminate\Support\Str;
  */
 class Operator extends BaseAuditableModel
 {
+    use HasUuid;
+
     protected $fillable = [
         'business_name',
         'cuit',
@@ -34,15 +36,6 @@ class Operator extends BaseAuditableModel
     protected $casts = [
         'caa_expires_at' => 'date',
     ];
-
-    protected static function booted(): void
-    {
-        static::creating(function (Operator $operator): void {
-            if (empty($operator->uuid)) {
-                $operator->uuid = (string) Str::uuid();
-            }
-        });
-    }
 
     /**
      * Operator es la raíz del tenant: su tag de scope es su propio id, no un

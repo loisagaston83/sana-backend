@@ -3,8 +3,8 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToOperator;
+use App\Models\Concerns\HasUuid;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Str;
 
 /**
  * Generator — entidad generadora de residuos, primer hijo directo del Operator
@@ -25,6 +25,7 @@ use Illuminate\Support\Str;
 class Generator extends BaseAuditableModel
 {
     use BelongsToOperator;
+    use HasUuid;
     use SoftDeletes;
 
     protected $fillable = [
@@ -51,13 +52,4 @@ class Generator extends BaseAuditableModel
         'caa_expires_at' => 'date',
         'status_changed_at' => 'datetime',
     ];
-
-    protected static function booted(): void
-    {
-        static::creating(function (Generator $generator): void {
-            if (empty($generator->uuid)) {
-                $generator->uuid = (string) Str::uuid();
-            }
-        });
-    }
 }

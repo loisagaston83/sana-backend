@@ -3,8 +3,8 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToOperator;
+use App\Models\Concerns\HasUuid;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Str;
 
 /**
  * Vehicle — vehículo de la flota, hijo directo del Operator (FK operator_id).
@@ -23,6 +23,7 @@ use Illuminate\Support\Str;
 class Vehicle extends BaseAuditableModel
 {
     use BelongsToOperator;
+    use HasUuid;
     use SoftDeletes;
 
     protected $fillable = [
@@ -48,13 +49,4 @@ class Vehicle extends BaseAuditableModel
         'vtv_expires_at' => 'date',
         'allowed_states' => 'array',
     ];
-
-    protected static function booted(): void
-    {
-        static::creating(function (Vehicle $vehicle): void {
-            if (empty($vehicle->uuid)) {
-                $vehicle->uuid = (string) Str::uuid();
-            }
-        });
-    }
 }
