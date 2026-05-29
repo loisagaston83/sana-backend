@@ -41,11 +41,10 @@ use Tests\TestCase;
  * decisión de gate humano T01-M Q6: respetar literal, no bloquear
  * proactivamente duplicados de nombre por operador).
  *
- * SIN Auditable a nivel modelo (T03-K solo declara HasUuids,
- * BelongsToOperator, SoftDeletes — única entidad de dominio sin
- * Auditable en SANA-1). Esto NO afecta el schema; lo notamos para que
- * el sync de plant_residue_type no se considere "auditado vía Vehicle"
- * por reflejo.
+ * Plant ES Auditable a nivel modelo desde REGLA-029 (commit e655a7f).
+ * Esto NO afecta el schema; lo notamos porque, aun siendo Plant
+ * auditable, el sync de plant_residue_type NO queda auditado por
+ * reflejo: owen-it no audita el attach/detach de belongsToMany.
  *
  * Driver de tests = SQLite :memory:. NOT NULL, UNIQUE, defaults y FK
  * se enforzan con foreign_keys=ON.

@@ -35,10 +35,11 @@ use Tests\TestCase;
  *  - residue_type_id: restrictOnDelete (pata catálogo, patrón 15).
  *  - SIN operator_id: plant_id ya scopea por tenant transitivamente
  *    vía plants.operator_id.
- *  - SIN timestamps: pivot mínimo. Nota: a diferencia de Vehicle, Plant
- *    NO tiene Auditable a nivel modelo (T03-K) — el sync de
- *    plant_residue_type NO queda auditado por reflejo. Decisión aceptada
- *    (gate Q10): respetar spec literal, no agregar timestamps.
+ *  - SIN timestamps: pivot mínimo. Nota: Plant ES Auditable a nivel
+ *    modelo desde REGLA-029 (commit e655a7f), pero el sync de
+ *    plant_residue_type NO queda auditado por reflejo (owen-it no audita
+ *    belongsToMany). Decisión aceptada (gate Q10): respetar spec
+ *    literal, no agregar timestamps.
  *
  * Driver de tests = SQLite :memory: con foreign_keys=ON.
  */
@@ -161,10 +162,10 @@ class PlantResidueTypeSchemaTest extends TestCase
     #[Test]
     public function test_table_has_no_timestamps(): void
     {
-        // Q10 firmada: pivot mínimo. Diferencia vs vehicle_residue_type
-        // a nivel modelo: Plant NO tiene Auditable (T03-K), por lo tanto
-        // el sync de este pivot NO queda auditado por reflejo. Decisión:
-        // respetar spec literal, no agregar timestamps por compensar.
+        // Q10 firmada: pivot mínimo. Plant ES Auditable a nivel modelo
+        // desde REGLA-029 (commit e655a7f), pero el sync de este pivot
+        // NO queda auditado por reflejo (owen-it no audita belongsToMany).
+        // Decisión: respetar spec literal, no agregar timestamps por compensar.
         $this->assertTrue(
             Schema::hasTable(self::TABLE),
             'plant_residue_type debe existir como tabla'
