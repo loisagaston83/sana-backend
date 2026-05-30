@@ -285,6 +285,11 @@ Si no, crear migración de alteración para agregar `tags string nullable` + ín
 | `Gerencia` | `dashboard.view`, `report.view_all` |
 | `Generador` | `troquel.view`, `report.view` |
 
+4. Crear además el rol GLOBAL `super-admin` (`roles.team_id = null`, **sin permisos asignados**):
+   el `Gate::before` le concede todos los permisos (decisión B, commit `b874613`). No figura en
+   la matriz porque no se modela por permisos enumerados. (Implementado en `db8fcd6`; los 5 roles
+   de negocio de la matriz quedan pendientes de siembra, ver reporte del ciclo 2b.)
+
 ### T02-B — `OperatorSeeder` [P]
 **Archivo**: `database/seeders/OperatorSeeder.php`
 
@@ -302,11 +307,24 @@ Catálogo base de tipos de residuo (A, B, C + categorías patogénicas). Idempot
 ### T02-D — `SuperAdminSeeder` [BLOQ: T02-A, T02-B]
 **Archivo**: `database/seeders/SuperAdminSeeder.php`
 
-1. Crear `User` `admin@sana.local` / `password` (hasheado), `status = active`, `activated_at = now()`.
-2. Crear vínculo `operator_user` con Operador A, `status = active`.
-3. Asignar rol `Administrativo` en `team_id = operador_a->id` (Spatie).
+> **Reconciliado con la decisión B (super-admin GLOBAL)** — commits `b874613` (Gate::before)
+> y `db8fcd6` (seeders). Supersede la versión previa (admin `Administrativo` con password
+> hardcodeada `'password'`), que quedó stale y era **peligrosa**: por la decisión B nunca se
+> siembra una password por default.
 
-Idempotente por email.
+1. Crear el `User` super-admin: email desde `config('sana.superadmin_email')` (fallback
+   documentado `superadmin@sana.local`); **password desde la env `SANA_SUPERADMIN_PASSWORD`
+   con FAIL-FAST** — si no está, el seeder LANZA y NO siembra (nunca password por default).
+   Se hashea con bcrypt (cast `hashed` de `User`). `status = active`, `activated_at = now()`.
+2. Asignar el rol GLOBAL `super-admin` (`roles.team_id = null`). Como `model_has_roles.team_id`
+   es NOT NULL (parte de la PK), la asignación se **ancla al primer operator** (Operador A); el
+   `Gate::before` (decisión B) concede todos los permisos al super-admin de forma
+   team-independiente, por lo que el ancla del pivot es irrelevante para la autorización.
+
+Idempotente por email. Envuelto en `withoutAuditing()`.
+
+> Nota: el vínculo `operator_user` del super-admin (paso 2 de la versión previa) NO se siembra
+> en este ciclo; queda pendiente si se requiere membresía explícita para `ResolveOperator`.
 
 ### T02-E — `DatabaseSeeder`
 **Archivo**: `database/seeders/DatabaseSeeder.php`
