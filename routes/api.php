@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\Account\AccountController;
 use App\Http\Controllers\Api\Auth\AuthController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +19,9 @@ Route::prefix('v1')->group(function () {
 Route::prefix('v1')->middleware(['auth:sanctum'])->group(function () {
     // Auth user-level (sin contexto de operador) — E4-3.
     Route::post('/logout', [AuthController::class, 'logout'])->name('auth.logout');
+
+    // Account (cuenta propia) — E4-4.
+    Route::patch('/me/password', [AccountController::class, 'changePassword'])->name('account.change-password');
 });
 
 Route::prefix('v1')->middleware(['auth:sanctum', 'resolve.operator'])->group(function () {
