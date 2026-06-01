@@ -9,8 +9,8 @@
 | Capa | Alias | Descripción |
 |---|---|---|
 | Públicos | — | Sin autenticación (solo throttle global) |
-| Auth sin operador | `[sanctum:sanctum]` | Usuario autenticado, sin contexto de operador |
-| Auth con operador | `[sanctum:sanctum, resolve.operator, can:X]` | Usuario autenticado + operador activo validado + permiso |
+| Auth sin operador | `[auth:sanctum]` | Usuario autenticado, sin contexto de operador |
+| Auth con operador | `[auth:sanctum, resolve.operator, can:X]` | Usuario autenticado + operador activo validado + permiso |
 
 ## Índice de archivos
 

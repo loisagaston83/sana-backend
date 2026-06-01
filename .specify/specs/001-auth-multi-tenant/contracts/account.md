@@ -7,7 +7,7 @@ No requieren contexto de operador — el `operator_id` nunca aplica acá.
 
 ### GET /me
 
-**Middleware:** `[sanctum:sanctum]`
+**Middleware:** `[auth:sanctum]`
 **Request:** sin body
 **Response 200:**
 ```json
@@ -33,7 +33,7 @@ No requieren contexto de operador — el `operator_id` nunca aplica acá.
 
 ### GET /me/operators
 
-**Middleware:** `[sanctum:sanctum]`
+**Middleware:** `[auth:sanctum]`
 **Request:** sin body
 **Response 200:**
 ```json
@@ -65,7 +65,7 @@ No requieren contexto de operador — el `operator_id` nunca aplica acá.
 
 ### PATCH /me/password
 
-**Middleware:** `[sanctum:sanctum]`
+**Middleware:** `[auth:sanctum]`
 **Request:**
 ```json
 {

@@ -62,7 +62,7 @@ Todos los endpoints de este archivo son **públicos** (sin middleware de auth), 
 
 ### POST /logout
 
-**Middleware:** `[sanctum:sanctum]`
+**Middleware:** `[auth:sanctum]`
 **Request:** sin body
 **Response 200:**
 ```json
