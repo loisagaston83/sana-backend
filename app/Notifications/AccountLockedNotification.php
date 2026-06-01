@@ -7,12 +7,11 @@ use Illuminate\Notifications\Notification;
 use Illuminate\Support\Carbon;
 
 /**
- * STUB T04-A1: canal mail declarado + toMail mínimo; contenido final en T04-C.
+ * AccountLockedNotification (T04-C) — aviso de bloqueo temporal de cuenta.
  *
  * Se encola desde LockoutService::increment() al cruzar el umbral de intentos
- * fallidos. La firma del constructor (recibe el `locked_until`) queda fija para
- * que T04-C reutilice la clase sin cambiarla, reemplazando solo el diseño/copy
- * del mail.
+ * fallidos. Recibe el `locked_until` (Carbon) y muestra la hora de desbloqueo.
+ * No lleva link (es solo un aviso). La firma del constructor es fija (lockedUntil).
  */
 class AccountLockedNotification extends Notification
 {
@@ -32,7 +31,9 @@ class AccountLockedNotification extends Notification
     {
         return (new MailMessage)
             ->subject('Tu cuenta fue bloqueada temporalmente')
-            ->line('Detectamos varios intentos fallidos de inicio de sesión, por lo que tu cuenta quedó bloqueada temporalmente por seguridad.')
-            ->line('Podrás volver a intentar a partir de las '.$this->lockedUntil->format('H:i').' del '.$this->lockedUntil->format('d/m/Y').'.');
+            ->greeting('Hola')
+            ->line('Detectamos varios intentos fallidos de inicio de sesión, así que bloqueamos tu cuenta temporalmente por seguridad.')
+            ->line('Vas a poder volver a intentar a partir de las '.$this->lockedUntil->format('H:i').' del '.$this->lockedUntil->format('d/m/Y').'.')
+            ->line('Si no fuiste vos, te recomendamos restablecer tu contraseña apenas puedas ingresar.');
     }
 }
