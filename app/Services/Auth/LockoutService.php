@@ -33,15 +33,22 @@ class LockoutService
     {
         $user->failed_login_attempts = (int) $user->failed_login_attempts + 1;
 
-        $reachedThreshold = $user->failed_login_attempts >= self::MAX_ATTEMPTS;
+        // Bloqueo: con `>=` el locked_until se (re)afirma mientras el contador esté
+        // en el umbral o por encima — reafirmarlo no hace daño.
+        $isLockedOut = $user->failed_login_attempts >= self::MAX_ATTEMPTS;
 
-        if ($reachedThreshold) {
+        // Notificación: SOLO en el cruce EXACTO del umbral, para no re-notificar si
+        // increment se llamara con el contador ya en ≥ MAX_ATTEMPTS (no dependemos
+        // de que el caller chequee isLocked antes).
+        $justCrossedThreshold = $user->failed_login_attempts === self::MAX_ATTEMPTS;
+
+        if ($isLockedOut) {
             $user->locked_until = now()->addMinutes(self::LOCK_MINUTES);
         }
 
         $user->save();
 
-        if ($reachedThreshold) {
+        if ($justCrossedThreshold) {
             $user->notify(new AccountLockedNotification($user->locked_until));
         }
     }

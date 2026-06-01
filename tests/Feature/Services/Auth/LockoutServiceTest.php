@@ -110,6 +110,22 @@ class LockoutServiceTest extends TestCase
     }
 
     #[Test]
+    public function no_renotifica_si_ya_estaba_en_el_umbral(): void
+    {
+        Notification::fake();
+
+        // Ya bloqueado (5 intentos + locked_until futuro). Si increment se llamara
+        // de nuevo (5→6), NO debe re-notificar: solo el cruce exacto notifica.
+        $user = $this->userWithAttempts(5);
+        $user->locked_until = now()->addMinutes(15);
+        $user->save();
+
+        $this->service()->increment($user); // 5 -> 6
+
+        Notification::assertNothingSent();
+    }
+
+    #[Test]
     public function is_locked_true_con_locked_until_futuro(): void
     {
         $user = User::factory()->create();
