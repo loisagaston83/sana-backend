@@ -74,12 +74,14 @@ DB_PORT=3307
 DB_DATABASE=sana
 DB_USERNAME=root
 DB_PASSWORD=
-SESSION_DRIVER=file
+SESSION_DRIVER=database
 CACHE_STORE=file
 QUEUE_CONNECTION=database
 ```
 
-`SESSION_DRIVER=file` está respaldado por ADR-0011.
+`SESSION_DRIVER=database` está fijado por ADR-0021 (acota ADR-0011): el driver
+`database` permite invalidación selectiva de sesiones por usuario (REGLA-009/010),
+que `file` no soporta. `CACHE_STORE=file` se mantiene.
 
 ### 2.4 Configurar el archivo hosts de Windows
 

@@ -20,7 +20,7 @@ ADR de referencia: `docs/01-disenar/adr/0002-auth-sanctum-spatie.md`.
 ### `.env`
 
 ```
-SESSION_DRIVER=cookie
+SESSION_DRIVER=database
 SESSION_DOMAIN=.sana.local
 SESSION_SECURE_COOKIE=true   # en producción
 SANCTUM_STATEFUL_DOMAINS=sanafront.local,sana.local
