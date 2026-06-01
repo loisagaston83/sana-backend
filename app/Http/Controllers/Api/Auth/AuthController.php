@@ -34,7 +34,6 @@ class AuthController extends Controller
         $v = $request->validated();
         $user = $this->auth->attempt($v['email'], $v['password'], $request);
 
-        // E4: acá irá Auth::login($user) + flujo cookie stateful.
         return response()->json([
             'data' => [
                 'uuid' => $user->uuid,

@@ -7,6 +7,7 @@ use App\Exceptions\AccountNotActivatedException;
 use App\Exceptions\InvalidCredentialsException;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 /**
@@ -80,6 +81,10 @@ class AuthService
         $user->last_login_at = now();
         $user->save();
         $this->audit->record('login', $user->id);
+
+        // Establece la sesión SPA (guard web/session, habilitado por statefulApi).
+        // Solo se alcanza tras TODAS las validaciones de éxito → un error nunca autentica.
+        Auth::login($user);
 
         return $user;
     }

@@ -69,6 +69,19 @@ class AuthServiceTest extends TestCase
         $this->assertSame(1, $this->authEventCount('login'), 'audita login');
     }
 
+    #[Test]
+    public function login_exitoso_establece_la_sesion(): void
+    {
+        $service = $this->service();
+        $user = $this->userWithStatus('active');
+
+        $service->attempt($user->email, 'password', request());
+
+        // E4-2: attempt() establece la sesión vía Auth::login. Sin round-trip
+        // cross-request (SESSION_DRIVER=array): se verifica dentro del mismo request.
+        $this->assertAuthenticatedAs($user);
+    }
+
     // ───────────────────────────── credenciales ─────────────────────────────
 
     #[Test]

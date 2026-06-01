@@ -216,6 +216,9 @@ class AuthControllerTest extends TestCase
             ->assertJsonPath('data.email', $user->email)
             ->assertJsonPath('data.status', 'active')
             ->assertJsonPath('data.operators_count', 1); // count REAL de membresías activas
+
+        // E4-2: login exitoso deja la sesión establecida (en el request).
+        $this->assertAuthenticated();
     }
 
     #[Test]
@@ -228,6 +231,9 @@ class AuthControllerTest extends TestCase
         $this->postJson('/api/v1/login', ['email' => $user->email, 'password' => 'password-incorrecta'])
             ->assertStatus(401)
             ->assertJsonFragment(['code' => 'invalid_credentials']);
+
+        // Guard de seguridad: el camino de error NO establece sesión.
+        $this->assertGuest();
     }
 
     #[Test]
