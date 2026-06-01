@@ -496,6 +496,10 @@ Usar `queue()` vía Job para no bloquear el request.
 
 **Deuda doc (GAP-1, decisión V20)**: `ResetPasswordRequest` valida `email` con formato (regla `email`), pero el contrato `auth.md` (POST /reset-password, líneas ~131-134) NO lo especifica. El Request supera el contrato a propósito. Reconciliar `auth.md` sumando "formato de email" al endpoint `POST /reset-password`.
 
+**Deuda doc (GAP-2+3, decisión V20)**: `tasks.md` diverge de lo implementado en T04-D:
+- GAP-2 — `LoginRequest` (tasks.md:491) dice `email required|email`, pero se implementó `required|string` SIN formato, a propósito (anti-enumeración, REGLA-005). NO "corregir" el código a `email`: rompería REGLA-005 (hay test que lo pinea: "email mal formado pasa"). Reconciliar tasks.md:491 a `required|string`.
+- GAP-3 — La tabla de FormRequests no menciona `password_confirmation: required` explícito, presente en `ResetPasswordRequest` y `ActivateAccountRequest` (error en clave propia para el envelope `{message, errors:{campo:[]}}`). Reconciliar tasks.md sumando esa regla a ambos requests.
+
 ### T04-E — AuthController + rutas
 **Archivo**: `app/Http/Controllers/Api/Auth/AuthController.php`
 
