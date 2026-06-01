@@ -56,6 +56,7 @@ class User extends Authenticatable implements Auditable
     {
         return [
             'email_verified_at' => 'datetime',
+            'locked_until' => 'datetime',
             'password' => 'hashed',
         ];
     }

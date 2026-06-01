@@ -68,4 +68,24 @@ class UserTest extends TestCase
             'el User debe tener el rol asignado dentro del team del operador (HasRoles + teams)'
         );
     }
+
+    #[Test]
+    public function locked_until_se_castea_a_carbon_al_releer_de_db(): void
+    {
+        // locked_until NO es fillable: se setea por asignación directa.
+        $user = User::factory()->create();
+        $user->locked_until = now()->addMinutes(15);
+        $user->save();
+
+        // Releer de DB con una instancia NUEVA: la instancia en memoria ya tiene
+        // un Carbon aunque el cast no exista, daría falso verde. El cast solo se
+        // evidencia al hidratar el atributo desde la fila.
+        $fresh = User::find($user->id);
+
+        $this->assertInstanceOf(
+            \Carbon\CarbonInterface::class,
+            $fresh->locked_until,
+            'locked_until debe castearse a Carbon al hidratar desde DB (hoy es string)'
+        );
+    }
 }
