@@ -56,6 +56,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Frontend (SPA) URL
+    |--------------------------------------------------------------------------
+    |
+    | Base de URL del SPA, usada para construir los links de los mails de auth
+    | (activación / reset). Override explícito del default del framework (que lee
+    | la env FRONTEND_URL): acá usamos la convención del proyecto, APP_FRONTEND_URL.
+    |
+    */
+
+    'frontend_url' => env('APP_FRONTEND_URL', 'http://sanafront.local'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |
