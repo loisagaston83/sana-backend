@@ -485,6 +485,10 @@ Audit::create([
 
 Usar `queue()` vía Job para no bloquear el request.
 
+**Convenciones y deuda de T04-C (decisión V20)**:
+- PATHS SPA (contrato para T08): activación → `{frontend_url}/activar?token=PLANO`; reset → `{frontend_url}/restablecer-password?token=PLANO&email=EMAIL`. Las vistas de T08 DEBEN honrar estos paths (español, homogéneo). No hay ruta API equivalente: los links van al front, no al back.
+- Mismatch env key frontend_url: Laravel 12 trae `app.frontend_url => env('FRONTEND_URL')` por default. El proyecto usa `APP_FRONTEND_URL` (.env.example, quickstart.md:12). `config/app.php` sobrescribe el binding para leer `APP_FRONTEND_URL` (default `sanafront.local`). Confirmar en deploy que `APP_FRONTEND_URL` esté seteado (no `FRONTEND_URL`), o los links salen al default.
+
 ### T04-D — FormRequests de auth [P]
 **Archivos**: `app/Http/Requests/Auth/`
 
