@@ -1,5 +1,12 @@
 <?php
 
+use App\Exceptions\AccountNotActivatedException;
+use App\Exceptions\IncorrectCurrentPasswordException;
+use App\Exceptions\InvalidActivationTokenException;
+use App\Exceptions\InvalidCredentialsException;
+use App\Exceptions\InvalidPasswordResetException;
+use App\Exceptions\NewPasswordSameAsCurrentException;
+use App\Http\Middleware\ResolveOperator;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -13,9 +20,36 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
-            'resolve.operator' => \App\Http\Middleware\ResolveOperator::class,
+            'resolve.operator' => ResolveOperator::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // Excepciones de dominio PLANAS de auth → envelope { code, message }
+        // (contracts/README.md); el status sale de la tabla del contrato. El
+        // message es el de la propia excepción (no se inventa copy acá).
+        // AccountLockedException (rama con errors.locked_until) se mapea en E2b;
+        // CrossTenantAssignmentException (T03) no se toca acá.
+        $exceptions->render(fn (InvalidCredentialsException $e) => response()->json(
+            ['code' => 'invalid_credentials', 'message' => $e->getMessage()], 401
+        ));
+
+        $exceptions->render(fn (AccountNotActivatedException $e) => response()->json(
+            ['code' => 'account_not_activated', 'message' => $e->getMessage()], 401
+        ));
+
+        $exceptions->render(fn (InvalidActivationTokenException $e) => response()->json(
+            ['code' => 'invalid_activation_token', 'message' => $e->getMessage()], 422
+        ));
+
+        $exceptions->render(fn (InvalidPasswordResetException $e) => response()->json(
+            ['code' => 'invalid_reset_token', 'message' => $e->getMessage()], 422
+        ));
+
+        $exceptions->render(fn (IncorrectCurrentPasswordException $e) => response()->json(
+            ['code' => 'wrong_current_password', 'message' => $e->getMessage()], 422
+        ));
+
+        $exceptions->render(fn (NewPasswordSameAsCurrentException $e) => response()->json(
+            ['code' => 'same_password', 'message' => $e->getMessage()], 422
+        ));
     })->create();
