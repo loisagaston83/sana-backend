@@ -7,6 +7,7 @@ use App\Notifications\ActivationNotification;
 use App\Notifications\PasswordResetNotification;
 use App\Services\Auth\ActivationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
@@ -173,5 +174,108 @@ class AuthControllerTest extends TestCase
             ->assertExactJson(['message' => 'Si tu cuenta existe y aún no fue activada, recibirás un nuevo link de activación.']);
 
         Notification::assertNothingSent();
+    }
+
+    // ───────────────────────────── login ─────────────────────────────
+
+    /**
+     * Monta un operador + membresía activa para el user (espeja ResolveOperatorTest).
+     */
+    private function addActiveMembership(int $userId): void
+    {
+        $operatorId = (int) DB::table('operators')->insertGetId([
+            'uuid' => 'bbbbbbbb-0000-0000-0000-000000000001',
+            'business_name' => 'Operador Login Test',
+            'cuit' => '30-71234567-4',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        DB::table('operator_user')->insert([
+            'operator_id' => $operatorId,
+            'user_id' => $userId,
+            'joined_at' => now(),
+            'status' => 'active',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    #[Test]
+    public function login_valido_devuelve_200_y_data(): void
+    {
+        $user = User::factory()->create(); // password = 'password'
+        $user->status = 'active';
+        $user->save();
+        $this->addActiveMembership($user->id);
+
+        $this->postJson('/api/v1/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertStatus(200)
+            ->assertJsonPath('data.uuid', $user->uuid)
+            ->assertJsonPath('data.name', $user->name)
+            ->assertJsonPath('data.email', $user->email)
+            ->assertJsonPath('data.status', 'active')
+            ->assertJsonPath('data.operators_count', 1); // count REAL de membresías activas
+    }
+
+    #[Test]
+    public function login_credenciales_invalidas_401(): void
+    {
+        $user = User::factory()->create();
+        $user->status = 'active';
+        $user->save();
+
+        $this->postJson('/api/v1/login', ['email' => $user->email, 'password' => 'password-incorrecta'])
+            ->assertStatus(401)
+            ->assertJsonFragment(['code' => 'invalid_credentials']);
+    }
+
+    #[Test]
+    public function login_no_activada_401(): void
+    {
+        $user = User::factory()->create();
+        $user->status = 'pending_activation';
+        $user->save();
+
+        // Password CORRECTA: solo el dueño llega al mensaje específico.
+        $this->postJson('/api/v1/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertStatus(401)
+            ->assertJsonFragment(['code' => 'account_not_activated']);
+    }
+
+    #[Test]
+    public function login_bloqueada_401_con_locked_until_iso8601(): void
+    {
+        $user = User::factory()->create();
+        $user->status = 'active';
+        $user->failed_login_attempts = 5;
+        $user->locked_until = now()->addMinutes(15);
+        $user->save();
+
+        // Cierra el lazo E1a (cast) + E1b (transporte) + E2b (render) + E0a (shape) por HTTP.
+        $response = $this->postJson('/api/v1/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertStatus(401)
+            ->assertJsonFragment(['code' => 'account_locked']);
+
+        $lockedUntil = $response->json('errors.locked_until');
+        $this->assertNotNull($lockedUntil, 'errors.locked_until debe estar presente');
+        $this->assertMatchesRegularExpression(
+            '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/',
+            $lockedUntil,
+            'locked_until debe ser ISO8601 con offset'
+        );
+    }
+
+    #[Test]
+    public function login_suspendida_401_generico(): void
+    {
+        $user = User::factory()->create();
+        $user->status = 'suspended';
+        $user->save();
+
+        // REGLA-005: suspendida es INDISTINGUIBLE de credencial inválida (no filtra estado).
+        $this->postJson('/api/v1/login', ['email' => $user->email, 'password' => 'password'])
+            ->assertStatus(401)
+            ->assertJsonFragment(['code' => 'invalid_credentials']);
     }
 }

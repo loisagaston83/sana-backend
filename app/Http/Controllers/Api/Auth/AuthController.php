@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Api\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\ActivateAccountRequest;
 use App\Http\Requests\Auth\ForgotPasswordRequest;
+use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\ResendActivationRequest;
 use App\Http\Requests\Auth\ResetPasswordRequest;
 use App\Services\Auth\ActivationService;
+use App\Services\Auth\AuthService;
 use App\Services\Auth\PasswordService;
 use Illuminate\Http\JsonResponse;
 
@@ -22,9 +24,27 @@ use Illuminate\Http\JsonResponse;
 class AuthController extends Controller
 {
     public function __construct(
+        private readonly AuthService $auth,
         private readonly PasswordService $password,
         private readonly ActivationService $activation,
     ) {}
+
+    public function login(LoginRequest $request): JsonResponse
+    {
+        $v = $request->validated();
+        $user = $this->auth->attempt($v['email'], $v['password'], $request);
+
+        // E4: acá irá Auth::login($user) + flujo cookie stateful.
+        return response()->json([
+            'data' => [
+                'uuid' => $user->uuid,
+                'name' => $user->name,
+                'email' => $user->email,
+                'status' => $user->status,
+                'operators_count' => $user->operators()->count(),
+            ],
+        ], 200);
+    }
 
     public function forgotPassword(ForgotPasswordRequest $request): JsonResponse
     {
