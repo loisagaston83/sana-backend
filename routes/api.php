@@ -1,9 +1,15 @@
 <?php
 
+use App\Http\Controllers\Api\Auth\AuthController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
     Route::get('/health', fn () => response()->json(['status' => 'ok']));
+
+    // Auth público (sin sesión) — E3b. forgot ya throttlea en su service.
+    Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->name('auth.forgot-password');
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('auth.reset-password');
+    Route::post('/activate', [AuthController::class, 'activate'])->name('auth.activate');
 });
 
 Route::prefix('v1')->middleware(['auth:sanctum'])->group(function () {

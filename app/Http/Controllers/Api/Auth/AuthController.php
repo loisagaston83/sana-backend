@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Http\Controllers\Api\Auth;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\ActivateAccountRequest;
+use App\Http\Requests\Auth\ForgotPasswordRequest;
+use App\Http\Requests\Auth\ResetPasswordRequest;
+use App\Services\Auth\ActivationService;
+use App\Services\Auth\PasswordService;
+use Illuminate\Http\JsonResponse;
+
+/**
+ * AuthController (E3b) — bounded context Auth (auth.md). Skinny: valida vía
+ * FormRequest, delega en los services de T04-A y devuelve el envelope de éxito.
+ * Los fallos de dominio los lanzan los services y los traduce el Handler (E2);
+ * el controller NO usa try/catch.
+ *
+ * Solo endpoints PÚBLICOS sin sesión. login (E3d) y logout (E4) viven aparte.
+ */
+class AuthController extends Controller
+{
+    public function __construct(
+        private readonly PasswordService $password,
+        private readonly ActivationService $activation,
+    ) {}
+
+    public function forgotPassword(ForgotPasswordRequest $request): JsonResponse
+    {
+        $this->password->sendResetLink($request->validated()['email']);
+
+        return response()->json([
+            'message' => 'Si el email existe en el sistema, recibirás un link de recuperación en breve.',
+        ], 200);
+    }
+
+    public function resetPassword(ResetPasswordRequest $request): JsonResponse
+    {
+        $this->password->reset($request->validated());
+
+        return response()->json([
+            'message' => 'Contraseña restablecida correctamente. Iniciá sesión con tu nueva contraseña.',
+        ], 200);
+    }
+
+    public function activate(ActivateAccountRequest $request): JsonResponse
+    {
+        // Secuenciación, no try/catch: si validate() lanza, consume() no corre y
+        // el Handler traduce InvalidActivationTokenException → 422.
+        $token = $this->activation->validate($request->validated()['token']);
+        $this->activation->consume($token, $request->validated()['password']);
+
+        return response()->json([
+            'message' => 'Cuenta activada correctamente. Ya podés iniciar sesión.',
+        ], 200);
+    }
+}
