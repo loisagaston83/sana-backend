@@ -7,9 +7,9 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function () {
     Route::get('/health', fn () => response()->json(['status' => 'ok']));
 
-    // Auth público (sin sesión) — E3b/E3d. forgot ya throttlea en su service;
-    // login va sin throttle de ruta acá (throttle 6,1 por IP → E4 con el hardening de sesión).
-    Route::post('/login', [AuthController::class, 'login'])->name('auth.login');
+    // Auth público (sin sesión) — E3b/E3d. forgot/resend throttlean en su service;
+    // login lleva throttle de ruta 6/min por IP (anti fuerza bruta, auth.md:26).
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1')->name('auth.login');
     Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->name('auth.forgot-password');
     Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('auth.reset-password');
     Route::post('/activate', [AuthController::class, 'activate'])->name('auth.activate');
