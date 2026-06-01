@@ -7,6 +7,7 @@ use App\Models\Concerns\HasUuid;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -20,6 +21,7 @@ class User extends Authenticatable implements Auditable
 
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
+
     use HasRoles;
     use HasUuid;
 
@@ -88,5 +90,14 @@ class User extends Authenticatable implements Auditable
         return $this->belongsToMany(Operator::class, 'operator_user')
             ->withPivot('status', 'joined_at')
             ->withTimestamps();
+    }
+
+    /**
+     * Tokens de activación de cuenta (1:N, data-model NC-7). Single-use y
+     * renovables: el user acumula tokens históricos (el actual + los invalidados).
+     */
+    public function activationTokens(): HasMany
+    {
+        return $this->hasMany(UserActivationToken::class);
     }
 }
