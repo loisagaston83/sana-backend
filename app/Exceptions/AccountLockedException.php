@@ -11,7 +11,7 @@ use RuntimeException;
  * umbral en LockoutService, T04-A1).
  *
  * Mismo patrón de excepción de dominio (RuntimeException + static factory, sin
- * mapeo HTTP propio → 423/429 en T04-E).
+ * mapeo HTTP propio → 401 + locked_until en errors, en T04-E).
  */
 class AccountLockedException extends RuntimeException
 {

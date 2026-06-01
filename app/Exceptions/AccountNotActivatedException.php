@@ -11,7 +11,7 @@ use RuntimeException;
  * informar el estado pendiente no filtra nada a un atacante. No ofrece reenvío.
  *
  * Mismo patrón de excepción de dominio (RuntimeException + static factory, sin
- * mapeo HTTP propio → 401/403 en T04-E).
+ * mapeo HTTP propio → 401 en T04-E).
  */
 class AccountNotActivatedException extends RuntimeException
 {
