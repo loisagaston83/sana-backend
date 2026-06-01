@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Models\Concerns\HasUuid;
+use App\Notifications\PasswordResetNotification;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -99,5 +100,14 @@ class User extends Authenticatable implements Auditable
     public function activationTokens(): HasMany
     {
         return $this->hasMany(UserActivationToken::class);
+    }
+
+    /**
+     * Override del broker de password: dispara la notification PROPIA del proyecto
+     * (link al SPA) en vez del default `ResetPassword` de Laravel (T04-C).
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new PasswordResetNotification($token));
     }
 }

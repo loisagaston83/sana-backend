@@ -6,8 +6,8 @@ use App\Exceptions\IncorrectCurrentPasswordException;
 use App\Exceptions\InvalidPasswordResetException;
 use App\Exceptions\NewPasswordSameAsCurrentException;
 use App\Models\User;
+use App\Notifications\PasswordResetNotification;
 use App\Services\Auth\PasswordService;
-use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -74,7 +74,7 @@ class PasswordServiceTest extends TestCase
 
         $service->sendResetLink($user->email);
 
-        Notification::assertSentTo($user, ResetPassword::class);
+        Notification::assertSentTo($user, PasswordResetNotification::class);
     }
 
     #[Test]
@@ -103,7 +103,7 @@ class PasswordServiceTest extends TestCase
         }
 
         // 3/hora: el 4º no envía (mismo observable silencioso).
-        Notification::assertSentToTimes($user, ResetPassword::class, 3);
+        Notification::assertSentToTimes($user, PasswordResetNotification::class, 3);
     }
 
     // ───────────────────────────── reset ─────────────────────────────
