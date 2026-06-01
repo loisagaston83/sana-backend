@@ -46,8 +46,9 @@ class AuthService
         }
 
         // 2) Bloqueado → rechazo sin validar password (ya auditado en A1).
+        // locked_until es Carbon (cast en User, E1a) y no-null acá: isLocked lo garantiza.
         if ($this->lockout->isLocked($user)) {
-            throw AccountLockedException::make();
+            throw AccountLockedException::make($user->locked_until);
         }
 
         // 3) Password ANTES del estado.

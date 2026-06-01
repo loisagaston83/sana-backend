@@ -177,13 +177,23 @@ class AuthServiceTest extends TestCase
         $user->locked_until = now()->addMinutes(15);
         $user->save();
 
+        $caught = null;
         try {
             // password CORRECTA, pero bloqueado → ni siquiera se valida.
             $service->attempt($user->email, 'password', request());
             $this->fail('debió lanzar AccountLockedException');
         } catch (AccountLockedException $e) {
-            // esperado
+            $caught = $e;
         }
+
+        // La excepción transporta el locked_until del user (para errors.locked_until en E2).
+        // Comparo contra el valor persistido (fresh): ambos vienen de DB a precisión de
+        // segundo, evitando un mismatch sub-segundo contra el Carbon en memoria.
+        $this->assertNotNull($caught);
+        $this->assertTrue(
+            $user->fresh()->locked_until->equalTo($caught->lockedUntil()),
+            'la excepción debe transportar el locked_until del user bloqueado'
+        );
 
         // No se incrementa de nuevo (sigue en 5) ni se audita login.
         $this->assertSame(5, $user->fresh()->failed_login_attempts, 'bloqueado no incrementa de nuevo');
