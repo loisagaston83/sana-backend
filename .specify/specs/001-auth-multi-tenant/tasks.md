@@ -494,6 +494,8 @@ Usar `queue()` vía Job para no bloquear el request.
 - `ActivateAccountRequest` — `token required`, `password required|min:8|confirmed`
 - `ResendActivationRequest` — `email required|email`
 
+**Deuda doc (GAP-1, decisión V20)**: `ResetPasswordRequest` valida `email` con formato (regla `email`), pero el contrato `auth.md` (POST /reset-password, líneas ~131-134) NO lo especifica. El Request supera el contrato a propósito. Reconciliar `auth.md` sumando "formato de email" al endpoint `POST /reset-password`.
+
 ### T04-E — AuthController + rutas
 **Archivo**: `app/Http/Controllers/Api/Auth/AuthController.php`
 
