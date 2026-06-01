@@ -212,4 +212,86 @@ class ActivationServiceTest extends TestCase
         $this->assertNull($fresh->activated_at, 'rollback: activated_at sigue null');
         $this->assertDatabaseCount('user_activation_tokens', 1); // el colisionante NO se insertó
     }
+
+    // ───────────────────────────── resend ─────────────────────────────
+
+    #[Test]
+    public function resend_genera_y_notifica_si_pending_activation(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create();
+        $user->status = 'pending_activation';
+        $user->save();
+
+        $this->service()->resend($user->email);
+
+        Notification::assertSentTo($user, ActivationNotification::class);
+        $this->assertSame(1, $user->activationTokens()->whereNull('used_at')->count(), 'debe quedar un token activo nuevo');
+    }
+
+    #[Test]
+    public function resend_no_genera_si_active(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create();
+        $user->status = 'active';
+        $user->save();
+
+        $this->service()->resend($user->email);
+
+        Notification::assertNothingSent();
+        $this->assertSame(0, $user->activationTokens()->count(), 'cuenta activa no recibe token');
+    }
+
+    #[Test]
+    public function resend_no_genera_si_suspended(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create();
+        $user->status = 'suspended';
+        $user->save();
+
+        $this->service()->resend($user->email);
+
+        Notification::assertNothingSent();
+    }
+
+    #[Test]
+    public function resend_no_genera_si_email_inexistente(): void
+    {
+        Notification::fake();
+
+        // Anti-enumeración: email inexistente → mismo observable, sin excepción.
+        $this->service()->resend('nadie-resend@example.test');
+
+        Notification::assertNothingSent();
+    }
+
+    #[Test]
+    public function resend_es_silencioso_void_siempre(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create();
+        $user->status = 'active';
+        $user->save();
+
+        // Contrato: void SIEMPRE, también para estados que no generan token.
+        $this->assertNull($this->service()->resend($user->email));
+    }
+
+    #[Test]
+    public function resend_rate_limit_bloquea_el_cuarto(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create();
+        $user->status = 'pending_activation';
+        $user->save();
+
+        for ($i = 0; $i < 4; $i++) {
+            $this->service()->resend($user->email);
+        }
+
+        // 3/hora por email: el 4º cae silencioso (espeja sendResetLink, R4).
+        Notification::assertSentToTimes($user, ActivationNotification::class, 3);
+    }
 }

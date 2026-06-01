@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Models\UserActivationToken;
 use App\Notifications\ActivationNotification;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
 /**
@@ -22,6 +23,12 @@ class ActivationService
 {
     /** Vigencia del token de activación, en horas (REGLA-008). */
     public const TTL_HOURS = 48;
+
+    /** Reenvíos de activación permitidos por email antes de bloquear (auth.md:173). */
+    public const RESEND_MAX_ATTEMPTS = 3;
+
+    /** Ventana del rate limit de reenvío, en segundos (1 hora). */
+    public const RESEND_DECAY_SECONDS = 3600;
 
     /**
      * Emite un token nuevo para el usuario, invalidando los previos no usados, y
@@ -87,5 +94,30 @@ class ActivationService
 
             return $user;
         });
+    }
+
+    /**
+     * Reenvía el link de activación: SILENCIOSO (anti-enumeración, auth.md:186) y
+     * rate-limited POR EMAIL (3/hora, espeja PasswordService::sendResetLink). Solo
+     * genera para una cuenta `pending_activation` existente; en cualquier otro caso
+     * (inexistente, active, suspended) o al exceder el límite no hace nada. void
+     * SIEMPRE: el observable es idéntico, sin pistas.
+     */
+    public function resend(string $email): void
+    {
+        $key = 'activation-resend:'.sha1(strtolower($email));
+
+        RateLimiter::attempt(
+            $key,
+            self::RESEND_MAX_ATTEMPTS,
+            function () use ($email) {
+                $user = User::where('email', $email)->first();
+
+                if ($user !== null && $user->status === 'pending_activation') {
+                    $this->generate($user); // invalida previo + crea nuevo + notifica
+                }
+            },
+            self::RESEND_DECAY_SECONDS,
+        );
     }
 }
