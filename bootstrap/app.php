@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\AccountLockedException;
 use App\Exceptions\AccountNotActivatedException;
 use App\Exceptions\IncorrectCurrentPasswordException;
 use App\Exceptions\InvalidActivationTokenException;
@@ -52,4 +53,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(fn (NewPasswordSameAsCurrentException $e) => response()->json(
             ['code' => 'same_password', 'message' => $e->getMessage()], 422
         ));
+
+        // Única excepción de auth con shape extendido: adjunta errors.locked_until
+        // (ISO8601 con offset) además de code/message. Consume el Carbon que la
+        // excepción transporta (E1b); el formateo vive acá, no en la excepción.
+        $exceptions->render(fn (AccountLockedException $e) => response()->json([
+            'code' => 'account_locked',
+            'message' => $e->getMessage(),
+            'errors' => ['locked_until' => $e->lockedUntil()->format('c')],
+        ], 401));
     })->create();

@@ -2,12 +2,14 @@
 
 namespace Tests\Feature\Exceptions;
 
+use App\Exceptions\AccountLockedException;
 use App\Exceptions\AccountNotActivatedException;
 use App\Exceptions\IncorrectCurrentPasswordException;
 use App\Exceptions\InvalidActivationTokenException;
 use App\Exceptions\InvalidCredentialsException;
 use App\Exceptions\InvalidPasswordResetException;
 use App\Exceptions\NewPasswordSameAsCurrentException;
+use Carbon\Carbon;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -93,5 +95,19 @@ class DomainExceptionHandlerTest extends TestCase
             ->assertStatus(422)
             ->assertJsonFragment(['code' => 'same_password'])
             ->assertJsonFragment(['message' => 'The new password must be different from the current password.']);
+    }
+
+    #[Test]
+    public function account_locked_se_mapea_a_401_con_errors_locked_until(): void
+    {
+        // Instante FIJO (con offset) → assert determinista, sin flake de TZ/sub-segundo.
+        $lockedUntil = Carbon::parse('2026-06-01T18:30:00+00:00');
+
+        // E2b FIJA el code "account_locked"; errors.locked_until es ISO8601 con offset.
+        $this->hitThrowing(AccountLockedException::make($lockedUntil))
+            ->assertStatus(401)
+            ->assertJsonFragment(['code' => 'account_locked'])
+            ->assertJsonFragment(['message' => 'Account is temporarily locked. Try again later.'])
+            ->assertJsonPath('errors.locked_until', $lockedUntil->format('c'));
     }
 }
