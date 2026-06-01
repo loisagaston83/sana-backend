@@ -12,6 +12,7 @@ use App\Services\Auth\ActivationService;
 use App\Services\Auth\AuthService;
 use App\Services\Auth\PasswordService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 /**
  * AuthController (E3b) — bounded context Auth (auth.md). Skinny: valida vía
@@ -83,6 +84,15 @@ class AuthController extends Controller
 
         return response()->json([
             'message' => 'Si tu cuenta existe y aún no fue activada, recibirás un nuevo link de activación.',
+        ], 200);
+    }
+
+    public function logout(Request $request): JsonResponse
+    {
+        $this->auth->logout($request);
+
+        return response()->json([
+            'message' => 'Sesión cerrada correctamente.',
         ], 200);
     }
 }

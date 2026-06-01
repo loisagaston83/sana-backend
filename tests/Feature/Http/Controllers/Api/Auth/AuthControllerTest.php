@@ -284,4 +284,24 @@ class AuthControllerTest extends TestCase
             ->assertStatus(401)
             ->assertJsonFragment(['code' => 'invalid_credentials']);
     }
+
+    // ───────────────────────────── logout ─────────────────────────────
+
+    /**
+     * Solo se cubre la PROTECCIÓN de la ruta (sin auth → 401).
+     *
+     * El happy-path de logout (200 + invalidación de sesión) requiere que corra
+     * StartSession, que en la suite solo se activa vía fromFrontend de Sanctum
+     * (Origin/Referer matcheando dominio stateful) — no reproducible de forma
+     * confiable con SESSION_DRIVER=array sin deformar el pipeline de producción.
+     * La mecánica de invalidación está cubierta en AuthServiceTest::logout_*; la
+     * integración cookie-stateful real se verifica manualmente (handoff T08).
+     */
+    #[Test]
+    public function logout_sin_auth_devuelve_401(): void
+    {
+        // auth:sanctum rechaza antes de tocar session() → 401 limpio.
+        $this->postJson('/api/v1/logout')
+            ->assertStatus(401);
+    }
 }

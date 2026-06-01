@@ -16,7 +16,8 @@ Route::prefix('v1')->group(function () {
 });
 
 Route::prefix('v1')->middleware(['auth:sanctum'])->group(function () {
-    // T04–T09: routes requiring auth only
+    // Auth user-level (sin contexto de operador) — E4-3.
+    Route::post('/logout', [AuthController::class, 'logout'])->name('auth.logout');
 });
 
 Route::prefix('v1')->middleware(['auth:sanctum', 'resolve.operator'])->group(function () {
