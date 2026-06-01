@@ -10,6 +10,7 @@ Route::prefix('v1')->group(function () {
     Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->name('auth.forgot-password');
     Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('auth.reset-password');
     Route::post('/activate', [AuthController::class, 'activate'])->name('auth.activate');
+    Route::post('/activate/resend', [AuthController::class, 'resendActivation'])->name('auth.activate.resend');
 });
 
 Route::prefix('v1')->middleware(['auth:sanctum'])->group(function () {

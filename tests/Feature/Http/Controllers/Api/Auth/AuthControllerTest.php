@@ -129,4 +129,49 @@ class AuthControllerTest extends TestCase
             ->assertStatus(422)
             ->assertJsonFragment(['code' => 'invalid_activation_token']);
     }
+
+    // ───────────────────────────── activate/resend ─────────────────────────────
+
+    #[Test]
+    public function resend_pending_devuelve_200_y_notifica(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create();
+        $user->status = 'pending_activation';
+        $user->save();
+
+        $this->postJson('/api/v1/activate/resend', ['email' => $user->email])
+            ->assertStatus(200)
+            ->assertExactJson(['message' => 'Si tu cuenta existe y aún no fue activada, recibirás un nuevo link de activación.']);
+
+        Notification::assertSentTo($user, ActivationNotification::class);
+    }
+
+    #[Test]
+    public function resend_inexistente_mismo_200_silencioso(): void
+    {
+        Notification::fake();
+
+        // Corazón del anti-enumeración: email inexistente → MISMO 200, MISMO body.
+        $this->postJson('/api/v1/activate/resend', ['email' => 'nadie-resend@example.test'])
+            ->assertStatus(200)
+            ->assertExactJson(['message' => 'Si tu cuenta existe y aún no fue activada, recibirás un nuevo link de activación.']);
+
+        Notification::assertNothingSent();
+    }
+
+    #[Test]
+    public function resend_active_mismo_200_silencioso(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create();
+        $user->status = 'active';
+        $user->save();
+
+        $this->postJson('/api/v1/activate/resend', ['email' => $user->email])
+            ->assertStatus(200)
+            ->assertExactJson(['message' => 'Si tu cuenta existe y aún no fue activada, recibirás un nuevo link de activación.']);
+
+        Notification::assertNothingSent();
+    }
 }

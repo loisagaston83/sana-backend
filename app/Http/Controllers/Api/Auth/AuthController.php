@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\ActivateAccountRequest;
 use App\Http\Requests\Auth\ForgotPasswordRequest;
+use App\Http\Requests\Auth\ResendActivationRequest;
 use App\Http\Requests\Auth\ResetPasswordRequest;
 use App\Services\Auth\ActivationService;
 use App\Services\Auth\PasswordService;
@@ -52,6 +53,17 @@ class AuthController extends Controller
 
         return response()->json([
             'message' => 'Cuenta activada correctamente. Ya podés iniciar sesión.',
+        ], 200);
+    }
+
+    public function resendActivation(ResendActivationRequest $request): JsonResponse
+    {
+        // Silencio anti-enumeración: el service decide si genera; el endpoint
+        // devuelve SIEMPRE el mismo 200, exista o no la cuenta / sea cual sea el estado.
+        $this->activation->resend($request->validated()['email']);
+
+        return response()->json([
+            'message' => 'Si tu cuenta existe y aún no fue activada, recibirás un nuevo link de activación.',
         ], 200);
     }
 }
