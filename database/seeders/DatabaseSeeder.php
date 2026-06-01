@@ -10,7 +10,8 @@ class DatabaseSeeder extends Seeder
      * Seed the application's database.
      *
      * Orden: permisos + rol super-admin, luego operadores (ancla del rol), luego
-     * el usuario super-admin (depende de ambos).
+     * el usuario super-admin (depende de ambos). ResidueTypeSeeder es catálogo
+     * global sin FK → orden no crítico, va junto a los demás globales.
      */
     public function run(): void
     {
@@ -18,6 +19,7 @@ class DatabaseSeeder extends Seeder
             PermissionSeeder::class,
             RoleSeeder::class,
             OperatorSeeder::class,
+            ResidueTypeSeeder::class,
             SuperAdminSeeder::class,
         ]);
     }
