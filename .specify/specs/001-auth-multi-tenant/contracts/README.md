@@ -46,3 +46,20 @@ Errores de validación (422):
   }
 }
 ```
+
+Errores de negocio con detalle estructurado:
+
+Un error no-422 puede adjuntar datos en `errors`, conservando `code` y `message` en root.
+
+```json
+{
+  "code": "string",
+  "message": "string",
+  "errors": {
+    "clave": "valor"
+  }
+}
+```
+
+Ejemplo — 401 cuenta bloqueada (REGLA-004): `errors.locked_until` con timestamp ISO 8601
+(con offset).
