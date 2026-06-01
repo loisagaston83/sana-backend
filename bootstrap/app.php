@@ -20,6 +20,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // SPA cookie-based: marca como stateful los requests del frontend (dominios
+        // en config/sanctum.php) e inyecta el grupo web (sesión + CSRF + cookies).
+        $middleware->statefulApi();
+
         $middleware->alias([
             'resolve.operator' => ResolveOperator::class,
         ]);
