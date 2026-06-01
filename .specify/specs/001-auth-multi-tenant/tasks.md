@@ -476,14 +476,18 @@ Audit::create([
 ]);
 ```
 
-### T04-C — Mailables + Jobs [P]
-**Archivos**: `app/Mail/`, `app/Notifications/`
+### T04-C — Notifications [P]
+**Archivos**: `app/Notifications/` (no existe `app/Mail/`)
 
-- `ActivationMail` — link de activación con token plano (48h)
-- `PasswordResetMail` — link de recuperación (60min)
-- `AccountLockedMail` — notificación de bloqueo con `locked_until`
+- `ActivationNotification` — link de activación con token plano (48h)
+- `PasswordResetNotification` — link de recuperación (TTL lo maneja el broker)
+- `AccountLockedNotification` — aviso de bloqueo con `locked_until`
 
-Usar `queue()` vía Job para no bloquear el request.
+Notifications SÍNCRONAS (sin Jobs/queue). Decisión consciente V20: aceptable para MVP
+(mail driver=log, volumen bajo). RIESGO a revisar antes de SMTP en prod: el envío bloquea
+el request HTTP; si el SMTP está lento/caído, el endpoint (ej. forgot-password) espera o da
+timeout. Si se adopta SMTP, evaluar `ShouldQueue` (queue driver=database por ADR-0021, no
+requiere Redis).
 
 **Convenciones y deuda de T04-C (decisión V20)**:
 - PATHS SPA (contrato para T08): activación → `{frontend_url}/activar?token=PLANO`; reset → `{frontend_url}/restablecer-password?token=PLANO&email=EMAIL`. Las vistas de T08 DEBEN honrar estos paths (español, homogéneo). No hay ruta API equivalente: los links van al front, no al back.
