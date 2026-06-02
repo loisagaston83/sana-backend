@@ -25,6 +25,7 @@
 | ADR-0019 | Acceso de soporte del super-admin dentro de un operador, sin membresía | Aceptada |
 | ADR-0020 | Super-admin como autoridad global vía Gate::before | Aceptada |
 | ADR-0021 | Driver de sesión = database (acota ADR-0011) | Aceptada |
+| ADR-0022 | API Resources como convención de salida JSON | Aceptada |
 
 ## Reglas
 
