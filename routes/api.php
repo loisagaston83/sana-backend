@@ -22,6 +22,7 @@ Route::prefix('v1')->middleware(['auth:sanctum'])->group(function () {
 
     // Account (cuenta propia) — E4-4.
     Route::patch('/me/password', [AccountController::class, 'changePassword'])->name('account.change-password');
+    Route::get('/me', [AccountController::class, 'me'])->name('account.me');
 });
 
 Route::prefix('v1')->middleware(['auth:sanctum', 'resolve.operator'])->group(function () {

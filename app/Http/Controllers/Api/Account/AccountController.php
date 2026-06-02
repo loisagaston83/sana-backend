@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api\Account;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Account\ChangePasswordRequest;
+use App\Http\Resources\UserResource;
 use App\Services\Auth\PasswordService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 /**
  * AccountController (E4-4) — bounded context Account (account.md): operaciones del
@@ -27,5 +29,10 @@ class AccountController extends Controller
         return response()->json([
             'message' => 'Contraseña actualizada correctamente.',
         ], 200);
+    }
+
+    public function me(Request $request): UserResource
+    {
+        return new UserResource($request->user());
     }
 }
