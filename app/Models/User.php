@@ -14,10 +14,18 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use OwenIt\Auditing\Auditable as AuditableTrait;
 use OwenIt\Auditing\Contracts\Auditable;
+use Spatie\Permission\PermissionRegistrar;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements Auditable
 {
+    /**
+     * Rol GLOBAL que concede todos los permisos (Ciclo 2, decisión B). team_id =
+     * null en la tabla roles; la verificación es team-independiente (ver
+     * isGlobalSuperAdmin()). El Gate::before de AppServiceProvider lo consume.
+     */
+    private const SUPER_ADMIN_ROLE = 'super-admin';
+
     use AuditableTrait;
 
     /** @use HasFactory<UserFactory> */
@@ -70,6 +78,27 @@ class User extends Authenticatable implements Auditable
     public function generateTags(): array
     {
         return [(string) $this->id];
+    }
+
+    /**
+     * ¿El usuario tiene el rol GLOBAL super-admin? Consulta team-independiente:
+     * se desactiva temporalmente el scoping por team de Spatie (mismo patrón que
+     * el propio paquete usa internamente) para que el match por nombre del rol no
+     * dependa del team context activo ni del team_id del pivot de asignación.
+     */
+    public function isGlobalSuperAdmin(): bool
+    {
+        $registrar = app(PermissionRegistrar::class);
+        $teamsEnabled = $registrar->teams;
+        $registrar->teams = false;
+
+        try {
+            return $this->roles()
+                ->where('name', self::SUPER_ADMIN_ROLE)
+                ->exists();
+        } finally {
+            $registrar->teams = $teamsEnabled;
+        }
     }
 
     /**
