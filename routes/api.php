@@ -27,4 +27,7 @@ Route::prefix('v1')->middleware(['auth:sanctum'])->group(function () {
 
 Route::prefix('v1')->middleware(['auth:sanctum', 'resolve.operator'])->group(function () {
     // T04–T09: routes requiring auth + active operator membership
+
+    // Roles y permisos efectivos del usuario en el operador activo.
+    Route::get('/me/context', [AccountController::class, 'context'])->name('account.context');
 });

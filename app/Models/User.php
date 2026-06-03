@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Auth\Permissions;
 use App\Models\Concerns\HasUuid;
 use App\Notifications\PasswordResetNotification;
 use Database\Factories\UserFactory;
@@ -99,6 +100,33 @@ class User extends Authenticatable implements Auditable
         } finally {
             $registrar->teams = $teamsEnabled;
         }
+    }
+
+    /**
+     * Nombres de permisos EFECTIVOS del usuario. Super-admin global: el catálogo
+     * completo (no tiene permisos asignados; concede todo vía Gate::before). Resto:
+     * los permisos del team activo (ya scopeado por el middleware resolve.operator).
+     */
+    public function effectivePermissionNames(): array
+    {
+        if ($this->isGlobalSuperAdmin()) {
+            return Permissions::all();
+        }
+
+        return $this->getAllPermissions()->pluck('name')->all();
+    }
+
+    /**
+     * Nombres de roles EFECTIVOS del usuario. Super-admin global: ['super-admin']
+     * (su rol es team-independiente). Resto: los roles del team activo.
+     */
+    public function effectiveRoleNames(): array
+    {
+        if ($this->isGlobalSuperAdmin()) {
+            return ['super-admin'];
+        }
+
+        return $this->getRoleNames()->all();
     }
 
     /**

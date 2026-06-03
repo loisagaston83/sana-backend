@@ -35,4 +35,19 @@ class AccountController extends Controller
     {
         return new UserResource($request->user());
     }
+
+    /**
+     * Roles y permisos efectivos del usuario, scopeados al operador activo
+     * (resolve.operator setea el team context). Lectura trivial, sin Service ni
+     * Resource: salida PLANA sin wrapper data (D-ENVELOPE-1).
+     */
+    public function context(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        return response()->json([
+            'roles' => $user->effectiveRoleNames(),
+            'permissions' => $user->effectivePermissionNames(),
+        ]);
+    }
 }

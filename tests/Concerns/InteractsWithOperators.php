@@ -5,6 +5,9 @@ namespace Tests\Concerns;
 use App\Models\Operator;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 trait InteractsWithOperators
 {
@@ -37,5 +40,26 @@ trait InteractsWithOperators
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+    }
+
+    /**
+     * Asigna un rol con permisos al user DENTRO del team del operador (Spatie
+     * teams=true). Mismo patrón que SuperAdminGateTest (caso "admin de A"):
+     * setear el team context PRIMERO, crear permisos y rol en ese team, darle los
+     * permisos al rol y asignarlo al user. El rol y la asignación quedan scopeados
+     * a $operator (deuda V18: el team context debe estar activo al asignar).
+     */
+    protected function assignRoleInOperator(User $user, Operator $operator, string $roleName, array $permissions = []): void
+    {
+        app(PermissionRegistrar::class)->setPermissionsTeamId($operator->id);
+
+        foreach ($permissions as $permission) {
+            Permission::findOrCreate($permission);
+        }
+
+        $role = Role::findOrCreate($roleName);
+        $role->givePermissionTo($permissions);
+
+        $user->assignRole($role);
     }
 }

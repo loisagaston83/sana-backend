@@ -51,4 +51,14 @@ final class Permissions
     // Generador (SANA-9 prep)
     const TROQUEL_VIEW = 'troquel.view';
     const REPORT_VIEW  = 'report.view';
+
+    /**
+     * Catálogo completo de permisos (las 30 constantes) como array de strings.
+     * Encapsula la reflection acá, la clase dueña de las constantes (mismo patrón
+     * que PermissionSeeder). Fuente única para "todos los permisos".
+     */
+    public static function all(): array
+    {
+        return array_values((new \ReflectionClass(self::class))->getConstants());
+    }
 }
