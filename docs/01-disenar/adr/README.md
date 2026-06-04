@@ -26,6 +26,8 @@
 | ADR-0020 | Super-admin como autoridad global vía Gate::before | Aceptada |
 | ADR-0021 | Driver de sesión = database (acota ADR-0011) | Aceptada |
 | ADR-0022 | API Resources como convención de salida JSON | Aceptada |
+| ADR-0023 | Máquina de estados de Route — transiciones por métodos de dominio | Propuesta |
+| ADR-0024 | Lock window de 24h y materialización de RouteTemplate vía scheduler | Propuesta |
 
 ## Reglas
 

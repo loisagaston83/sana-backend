@@ -37,6 +37,8 @@ Afirmaciones que el equipo da por ciertas para avanzar, sin confirmación formal
 | S31 | Claude Code tiene acceso al repo completo en cada sesión; CLAUDE.md + skills se cargan al inicio | Modelo de desarrollo | Sin esto, multiplicador IA cae significativamente | Vigente | Sí |
 | S32 | Cobertura de tests automáticos alta; todo endpoint que cambia estado tiene test feature obligatorio | Decisión D64 | Sin QA externo, tests son la única red de seguridad | Vigente | Sí |
 | S33 | Sistema se hostea en servidor propio de Matrice en Argentina | Ronda 4 | Si cambia a cloud externo, ajustar CI/CD y variables de entorno | Vigente | No |
+| S34 | El Admin asigna chofer y vehículo a la Route manualmente; el sistema no sugiere ni optimiza la asignación en el MVP | P25 (diferida) | Si se espera asignación automática/optimización, sumar motor de sugerencia | Vigente | No |
+| S35 | Las RouteTemplate tienen recurrencia semanal (días fijos de la semana); no se modela quincenal ni mensual en el MVP | P21 (diferida) | Si hay quincenal/mensual, extender el parser de `recurrence` | Vigente | No |
 
 ## Supuestos críticos vigentes
 
@@ -47,3 +49,4 @@ S1, S2, S8, S30, S31, S32. Estos deben resolverse antes o durante la fase Diseñ
 - 2026-05-15: S1-S8 (triage inicial).
 - 2026-05-16: S9-S29 (Miro + Lovable + Rondas 1-3).
 - 2026-05-19: S30-S33 (Ronda 4 — Restricciones).
+- 2026-06-04: S34-S35 (diseño SANA-3 — supuestos provisorios por P25/P21 diferidas).
