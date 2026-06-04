@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\Account\AccountController;
 use App\Http\Controllers\Api\Auth\AuthController;
+use App\Http\Controllers\Api\Drivers\DriversController;
 use App\Http\Controllers\Api\Generators\GeneratorsController;
 use App\Http\Controllers\Api\Users\UsersController;
 use App\Http\Controllers\Api\Vehicles\VehiclesController;
@@ -53,4 +54,11 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'resolve.operator'])->group(fun
     Route::get('vehicles', [VehiclesController::class, 'index'])
         ->middleware('can:vehicle.view')
         ->name('vehicles.index');
+
+    // Choferes del operador activo (U-1a). Mismo stack que vehicles index: authZ por
+    // permiso via can:driver.view (Gate::authorize -> honra Gate::before del
+    // super-admin, ADR-0020/0015). Aislamiento por global scope de BelongsToOperator.
+    Route::get('drivers', [DriversController::class, 'index'])
+        ->middleware('can:driver.view')
+        ->name('drivers.index');
 });
