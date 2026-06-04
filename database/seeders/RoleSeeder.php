@@ -28,7 +28,20 @@ class RoleSeeder extends Seeder
         // Matriz T02-A. Administrativo = "todos los de SANA-1" (prefijos);
         // el resto, permisos explícitos del catálogo.
         $matrix = [
-            'Administrativo' => $this->permissionsByPrefix(['user.', 'generator.', 'vehicle.', 'driver.', 'plant.']),
+            // route_template./pickup_request. son prefijos exclusivos del Administrativo.
+            // Los route.* se listan explícitos para NO incluir route.view_own (que es del
+            // Recolector): el prefijo 'route.' lo capturaría.
+            'Administrativo' => array_merge(
+                $this->permissionsByPrefix(['user.', 'generator.', 'vehicle.', 'driver.', 'plant.', 'route_template.', 'pickup_request.']),
+                [
+                    Permissions::ROUTE_VIEW,
+                    Permissions::ROUTE_CREATE,
+                    Permissions::ROUTE_UPDATE,
+                    Permissions::ROUTE_PUBLISH,
+                    Permissions::ROUTE_CLOSE,
+                    Permissions::ROUTE_DELETE,
+                ],
+            ),
             'Recolector' => [Permissions::ROUTE_VIEW_OWN, Permissions::PICKUP_CREATE, Permissions::PICKUP_COMPLETE],
             'Operador' => [Permissions::RECEPTION_CREATE, Permissions::RECEPTION_RECONCILE],
             'Gerencia' => [Permissions::DASHBOARD_VIEW, Permissions::REPORT_VIEW_ALL],

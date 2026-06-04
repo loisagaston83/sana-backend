@@ -40,6 +40,26 @@ final class Permissions
     const PICKUP_CREATE   = 'pickup.create';
     const PICKUP_COMPLETE = 'pickup.complete';
 
+    // Logística — Routes (SANA-3)
+    const ROUTE_VIEW    = 'route.view';
+    const ROUTE_CREATE  = 'route.create';
+    const ROUTE_UPDATE  = 'route.update';
+    const ROUTE_PUBLISH = 'route.publish';
+    const ROUTE_CLOSE   = 'route.close';
+    const ROUTE_DELETE  = 'route.delete';
+
+    // Logística — RouteTemplates (SANA-3)
+    const ROUTE_TEMPLATE_VIEW   = 'route_template.view';
+    const ROUTE_TEMPLATE_CREATE = 'route_template.create';
+    const ROUTE_TEMPLATE_UPDATE = 'route_template.update';
+    const ROUTE_TEMPLATE_DELETE = 'route_template.delete';
+
+    // Logística — PickupRequests (SANA-3)
+    const PICKUP_REQUEST_VIEW   = 'pickup_request.view';
+    const PICKUP_REQUEST_CREATE = 'pickup_request.create';
+    const PICKUP_REQUEST_ASSIGN = 'pickup_request.assign';
+    const PICKUP_REQUEST_CANCEL = 'pickup_request.cancel';
+
     // Operador de planta (SANA-5 prep)
     const RECEPTION_CREATE    = 'reception.create';
     const RECEPTION_RECONCILE = 'reception.reconcile';
@@ -53,7 +73,7 @@ final class Permissions
     const REPORT_VIEW  = 'report.view';
 
     /**
-     * Catálogo completo de permisos (las 30 constantes) como array de strings.
+     * Catálogo completo de permisos (todas las constantes) como array de strings.
      * Encapsula la reflection acá, la clase dueña de las constantes (mismo patrón
      * que PermissionSeeder). Fuente única para "todos los permisos".
      */

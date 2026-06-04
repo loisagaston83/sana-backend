@@ -18,7 +18,7 @@ use Tests\TestCase;
  * Vive en el grupo auth:sanctum + resolve.operator (exige X-Operator-Id, valida
  * membresía activa y setea el team context de Spatie). Salida PLANA, sin wrapper
  * 'data': { "roles": [...], "permissions": [...] }. Super-admin global: roles =
- * ["super-admin"] y permissions = el catálogo completo (30, contrato).
+ * ["super-admin"] y permissions = el catálogo completo (Permissions::all(), contrato).
  *
  * RED de TDD: la ruta /me/context todavía NO está registrada → el happy path debe
  * fallar por 404 (feature ausente), no por setup roto.
@@ -86,7 +86,7 @@ class MeContextControllerTest extends TestCase
             ->getJson('/api/v1/me/context', ['X-Operator-Id' => $op->uuid])
             ->assertOk()
             ->assertJsonPath('roles', ['super-admin'])
-            ->assertJsonCount(30, 'permissions'); // 30 = catálogo completo (contrato)
+            ->assertJsonCount(count(\App\Auth\Permissions::all()), 'permissions'); // catálogo completo (contrato)
     }
 
     #[Test]
