@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\Account\AccountController;
 use App\Http\Controllers\Api\Auth\AuthController;
+use App\Http\Controllers\Api\Users\UsersController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -30,4 +31,10 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'resolve.operator'])->group(fun
 
     // Roles y permisos efectivos del usuario en el operador activo.
     Route::get('/me/context', [AccountController::class, 'context'])->name('account.context');
+
+    // Usuarios del operador activo (U-1a). authZ por permiso via can: (Gate::authorize
+    // -> honra Gate::before del super-admin, ADR-0020/0015), no via permission: de Spatie.
+    Route::get('users', [UsersController::class, 'index'])
+        ->middleware('can:user.view')
+        ->name('users.index');
 });
