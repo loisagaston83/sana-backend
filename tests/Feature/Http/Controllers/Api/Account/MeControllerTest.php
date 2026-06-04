@@ -25,7 +25,7 @@ class MeControllerTest extends TestCase
             ->assertJsonPath('data.id', $user->id)
             ->assertJsonPath('data.email', 'g@sana.local')
             ->assertJsonCount(2, 'data.operators')
-            ->assertJsonStructure(['data' => ['id', 'name', 'email', 'operators' => [['id', 'name']]]]);
+            ->assertJsonStructure(['data' => ['id', 'name', 'email', 'operators' => [['id', 'uuid', 'name']]]]);
     }
 
     #[Test]
