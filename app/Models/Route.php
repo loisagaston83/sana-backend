@@ -84,6 +84,11 @@ class Route extends BaseAuditableModel
         $this->forceFill(['status' => self::STATUS_CLOSED, 'closed_at' => now()])->save();
     }
 
+    public function operator(): BelongsTo
+    {
+        return $this->belongsTo(Operator::class);
+    }
+
     public function plant(): BelongsTo
     {
         return $this->belongsTo(Plant::class);

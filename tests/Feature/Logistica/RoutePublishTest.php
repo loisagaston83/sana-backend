@@ -88,6 +88,23 @@ class RoutePublishTest extends TestCase
     }
 
     #[Test]
+    public function publish_registra_auditoria_de_la_transicion(): void
+    {
+        [$op, $admin, $plant] = $this->context();
+        $route = $this->publishable($op, $plant)['route'];
+
+        $this->actingAs($admin, 'sanctum')
+            ->postJson("/api/v1/routes/{$route->uuid}/publish", [], $this->header($op))
+            ->assertOk();
+
+        // owen-it audita el cambio de status (Constitución Art. IV / ADR-0015).
+        $this->assertDatabaseHas('audits', [
+            'auditable_id' => $route->id,
+            'event' => 'updated',
+        ]);
+    }
+
+    #[Test]
     public function publish_rechaza_sin_paradas(): void
     {
         [$op, $admin, $plant] = $this->context();

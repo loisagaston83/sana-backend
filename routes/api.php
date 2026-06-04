@@ -4,8 +4,10 @@ use App\Http\Controllers\Api\Account\AccountController;
 use App\Http\Controllers\Api\Auth\AuthController;
 use App\Http\Controllers\Api\Drivers\DriversController;
 use App\Http\Controllers\Api\Generators\GeneratorsController;
+use App\Http\Controllers\Api\Logistica\PickupRequestsController;
 use App\Http\Controllers\Api\Logistica\RoutesController;
 use App\Http\Controllers\Api\Logistica\RouteStopsController;
+use App\Http\Controllers\Api\Logistica\RouteTemplatesController;
 use App\Http\Controllers\Api\Plants\PlantsController;
 use App\Http\Controllers\Api\Users\UsersController;
 use App\Http\Controllers\Api\Vehicles\VehiclesController;
@@ -135,4 +137,39 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'resolve.operator'])->group(fun
     Route::post('routes/{uuid}/close', [RoutesController::class, 'close'])
         ->middleware('can:route.close')
         ->name('routes.close');
+
+    // Plantillas recurrentes (SANA-3, US2). La materialización a rutas concretas la
+    // hace el comando routes:materialize (ADR-0024), no un endpoint.
+    Route::get('route-templates', [RouteTemplatesController::class, 'index'])
+        ->middleware('can:route_template.view')
+        ->name('route-templates.index');
+    Route::post('route-templates', [RouteTemplatesController::class, 'store'])
+        ->middleware('can:route_template.create')
+        ->name('route-templates.store');
+    Route::get('route-templates/{uuid}', [RouteTemplatesController::class, 'show'])
+        ->middleware('can:route_template.view')
+        ->name('route-templates.show');
+    Route::match(['put', 'patch'], 'route-templates/{uuid}', [RouteTemplatesController::class, 'update'])
+        ->middleware('can:route_template.update')
+        ->name('route-templates.update');
+    Route::delete('route-templates/{uuid}', [RouteTemplatesController::class, 'destroy'])
+        ->middleware('can:route_template.delete')
+        ->name('route-templates.destroy');
+    Route::put('route-templates/{uuid}/stops', [RouteTemplatesController::class, 'updateStops'])
+        ->middleware('can:route_template.update')
+        ->name('route-templates.stops.update');
+
+    // Solicitudes de recolección bajo demanda (SANA-3, US4).
+    Route::get('pickup-requests', [PickupRequestsController::class, 'index'])
+        ->middleware('can:pickup_request.view')
+        ->name('pickup-requests.index');
+    Route::post('pickup-requests', [PickupRequestsController::class, 'store'])
+        ->middleware('can:pickup_request.create')
+        ->name('pickup-requests.store');
+    Route::post('pickup-requests/{uuid}/assign', [PickupRequestsController::class, 'assign'])
+        ->middleware('can:pickup_request.assign')
+        ->name('pickup-requests.assign');
+    Route::post('pickup-requests/{uuid}/cancel', [PickupRequestsController::class, 'cancel'])
+        ->middleware('can:pickup_request.cancel')
+        ->name('pickup-requests.cancel');
 });

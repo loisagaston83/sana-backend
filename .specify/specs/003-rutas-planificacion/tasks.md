@@ -88,18 +88,18 @@ fecha con paradas copiadas; re-correr → sin duplicados; desactivar → no gene
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T024 [P] [US2] Feature test CRUD de plantillas + stops + multi-tenant + permisos en `tests/Feature/Logistica/RouteTemplatesCrudTest.php`
-- [ ] T025 [P] [US2] Unit test de `RouteMaterializationService`: idempotencia (unique template_id+scheduled_at), recurrencia semanal, plantilla inactiva no genera, copia de paradas en `tests/Unit/Logistica/RouteMaterializationServiceTest.php`
-- [ ] T026 [P] [US2] Feature test del comando `routes:materialize` (con `Carbon::setTestNow`) en `tests/Feature/Logistica/RoutesMaterializeCommandTest.php`
+- [x] T024 [P] [US2] Feature test CRUD de plantillas + stops + multi-tenant + permisos en `tests/Feature/Logistica/RouteTemplatesCrudTest.php`
+- [x] T025 [P] [US2] Unit test de `RouteMaterializationService`: idempotencia (unique template_id+scheduled_at), recurrencia semanal, plantilla inactiva no genera, copia de paradas en `tests/Unit/Logistica/RouteMaterializationServiceTest.php`
+- [x] T026 [P] [US2] Feature test del comando `routes:materialize` (con `Carbon::setTestNow`) en `tests/Feature/Logistica/RoutesMaterializeCommandTest.php`
 
 ### Implementation for User Story 2
 
-- [ ] T027 [US2] `StoreRouteTemplateRequest`, `UpdateRouteTemplateRequest`, `PutRouteTemplateStopsRequest` (cross-tenant + validación de `recurrence` freq=weekly y days_of_week 0-6) en `app/Http/Requests/Logistica/`
-- [ ] T028 [P] [US2] `RouteTemplateResource` y `RouteTemplateDetailResource` en `app/Http/Resources/`
-- [ ] T029 [US2] `RouteTemplateService` (CRUD + syncStops, en `DB::transaction`) en `app/Services/Logistica/RouteTemplateService.php` (depende T009, T027)
-- [ ] T030 [US2] `RouteTemplatesController` + registro de rutas en `routes/api.php` con `can:route_template.*` (depende T029, T028)
-- [ ] T031 [US2] `RouteMaterializationService` (genera Routes draft desde plantillas activas dentro del horizonte, copia paradas a `route_stops`, idempotente) en `app/Services/Logistica/RouteMaterializationService.php` (depende T010, T009)
-- [ ] T032 [US2] `RoutesMaterializeCommand` (`routes:materialize`) en `app/Console/Commands/RoutesMaterializeCommand.php` + agendarlo diario en `routes/console.php` (depende T031)
+- [x] T027 [US2] `StoreRouteTemplateRequest`, `UpdateRouteTemplateRequest`, `PutRouteTemplateStopsRequest` (cross-tenant + validación de `recurrence` freq=weekly y days_of_week 0-6) en `app/Http/Requests/Logistica/`
+- [x] T028 [P] [US2] `RouteTemplateResource` y `RouteTemplateDetailResource` en `app/Http/Resources/`
+- [x] T029 [US2] `RouteTemplateService` (CRUD + syncStops, en `DB::transaction`) en `app/Services/Logistica/RouteTemplateService.php` (depende T009, T027)
+- [x] T030 [US2] `RouteTemplatesController` + registro de rutas en `routes/api.php` con `can:route_template.*` (depende T029, T028)
+- [x] T031 [US2] `RouteMaterializationService` (genera Routes draft desde plantillas activas dentro del horizonte, copia paradas a `route_stops`, idempotente) en `app/Services/Logistica/RouteMaterializationService.php` (depende T010, T009)
+- [x] T032 [US2] `RoutesMaterializeCommand` (`routes:materialize`) en `app/Console/Commands/RoutesMaterializeCommand.php` + agendarlo diario en `routes/console.php` (depende T031)
 
 **Checkpoint**: US1 + US2 funcionan de forma independiente.
 
@@ -115,11 +115,11 @@ dentro de 24h y aptas pasan a published; las inaptas quedan draft; re-correr no 
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T033 [P] [US3] Feature test del comando `routes:publish-due`: ventana de 24h, idempotencia, rutas inaptas permanecen draft (con `Carbon::setTestNow`) en `tests/Feature/Logistica/RoutesPublishDueCommandTest.php`
+- [x] T033 [P] [US3] Feature test del comando `routes:publish-due`: ventana de 24h, idempotencia, rutas inaptas permanecen draft (con `Carbon::setTestNow`) en `tests/Feature/Logistica/RoutesPublishDueCommandTest.php`
 
 ### Implementation for User Story 3
 
-- [ ] T034 [US3] `RoutesPublishDueCommand` (`routes:publish-due`) que invoca la guarda/transición `publish()` y, si falla, deja la ruta en draft señalada — en `app/Console/Commands/RoutesPublishDueCommand.php` + agendarlo horario en `routes/console.php` (depende T019 de US1)
+- [x] T034 [US3] `RoutesPublishDueCommand` (`routes:publish-due`) que invoca la guarda/transición `publish()` y, si falla, deja la ruta en draft señalada — en `app/Console/Commands/RoutesPublishDueCommand.php` + agendarlo horario en `routes/console.php` (depende T019 de US1)
 
 **Checkpoint**: la planificación cierra sola; US1–US3 operativas.
 
@@ -134,14 +134,14 @@ dentro de 24h y aptas pasan a published; las inaptas quedan draft; re-correr no 
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T035 [P] [US4] Feature test de pickup-requests (create/assign/cancel) + multi-tenant + permisos + estados inválidos en `tests/Feature/Logistica/PickupRequestsTest.php`
+- [x] T035 [P] [US4] Feature test de pickup-requests (create/assign/cancel) + multi-tenant + permisos + estados inválidos en `tests/Feature/Logistica/PickupRequestsTest.php`
 
 ### Implementation for User Story 4
 
-- [ ] T036 [US4] `StorePickupRequestRequest` y `AssignPickupRequestRequest` (cross-tenant: sucursal y route del operador) en `app/Http/Requests/Logistica/`
-- [ ] T037 [P] [US4] `PickupRequestResource` en `app/Http/Resources/PickupRequestResource.php`
-- [ ] T038 [US4] `PickupRequestService` (create + transiciones assign/cancel con validación de estado) en `app/Services/Logistica/PickupRequestService.php` (depende T011, T036)
-- [ ] T039 [US4] `PickupRequestsController` (index/store/assign/cancel) + registro de rutas en `routes/api.php` con `can:pickup_request.*` (depende T038, T037)
+- [x] T036 [US4] `StorePickupRequestRequest` y `AssignPickupRequestRequest` (cross-tenant: sucursal y route del operador) en `app/Http/Requests/Logistica/`
+- [x] T037 [P] [US4] `PickupRequestResource` en `app/Http/Resources/PickupRequestResource.php`
+- [x] T038 [US4] `PickupRequestService` (create + transiciones assign/cancel con validación de estado) en `app/Services/Logistica/PickupRequestService.php` (depende T011, T036)
+- [x] T039 [US4] `PickupRequestsController` (index/store/assign/cancel) + registro de rutas en `routes/api.php` con `can:pickup_request.*` (depende T038, T037)
 
 **Checkpoint**: las 4 historias operativas e independientes.
 
@@ -149,10 +149,10 @@ dentro de 24h y aptas pasan a published; las inaptas quedan draft; re-correr no 
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T040 [P] Correr `./vendor/bin/pint` y corregir estilo
-- [ ] T041 [P] Verificar registro de auditoría (owen-it) en las transiciones de Route (test de aserción sobre `audits`)
-- [ ] T042 Regenerar documentación OpenAPI: `php artisan l5-swagger:generate` (si se usan anotaciones)
-- [ ] T043 Ejecutar la validación end-to-end de `quickstart.md` (incluida la tabla de casos de error)
+- [x] T040 [P] Correr `./vendor/bin/pint` y corregir estilo
+- [x] T041 [P] Verificar registro de auditoría (owen-it) en las transiciones de Route (test de aserción sobre `audits`)
+- [~] T042 (N/A: la API se documenta en contracts/*.md, sin anotaciones OpenAPI) Regenerar documentación OpenAPI: `php artisan l5-swagger:generate` (si se usan anotaciones)
+- [x] T043 Ejecutar la validación end-to-end de `quickstart.md` (incluida la tabla de casos de error)
 
 ---
 

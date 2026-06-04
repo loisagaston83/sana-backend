@@ -5,7 +5,6 @@ namespace App\Services\Logistica;
 use App\Exceptions\Logistica\RouteTransitionException;
 use App\Models\Driver;
 use App\Models\GeneratorSucursal;
-use App\Models\Operator;
 use App\Models\Plant;
 use App\Models\Route;
 use App\Models\RouteStop;
@@ -156,7 +155,7 @@ class RouteService
      */
     public function assertPublishable(Route $route): void
     {
-        $route->loadMissing(['stops.sucursal.generator', 'vehicle.residueTypes', 'plant.residueTypes']);
+        $route->loadMissing(['operator', 'stops.sucursal.generator', 'vehicle.residueTypes', 'plant.residueTypes']);
 
         if ($route->stops->isEmpty()) {
             throw RouteTransitionException::noStops();
@@ -166,10 +165,10 @@ class RouteService
             throw RouteTransitionException::missingAssignment();
         }
 
-        // CAA del operador activo (stdClass bindeado por resolve.operator; en consola
-        // se bindea el modelo). Vencido = fecha anterior a hoy (vence "al cierre del día").
-        $operatorCaa = app(Operator::class)->caa_expires_at ?? null;
-        if ($this->caaExpired($operatorCaa)) {
+        // CAA del operador DE LA RUTA (no del ambiente): así la guarda funciona igual en
+        // el request (HTTP) y en el comando routes:publish-due (consola, sin operador
+        // bindeado). Vencido = fecha anterior a hoy (vence "al cierre del día").
+        if ($this->caaExpired($route->operator?->caa_expires_at)) {
             throw RouteTransitionException::caaExpired('operador');
         }
 
