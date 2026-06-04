@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToOperator;
 use App\Models\Concerns\HasUuid;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -24,6 +25,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Vehicle extends BaseAuditableModel
 {
     use BelongsToOperator;
+    use HasFactory;
     use HasUuid;
     use SoftDeletes;
 
