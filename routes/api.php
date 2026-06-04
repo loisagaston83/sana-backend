@@ -80,6 +80,15 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'resolve.operator'])->group(fun
     Route::get('drivers', [DriversController::class, 'index'])
         ->middleware('can:driver.view')
         ->name('drivers.index');
+    Route::get('drivers/{uuid}', [DriversController::class, 'show'])
+        ->middleware('can:driver.view')
+        ->name('drivers.show');
+    Route::post('drivers', [DriversController::class, 'store'])
+        ->middleware('can:driver.create')
+        ->name('drivers.store');
+    Route::match(['put', 'patch'], 'drivers/{uuid}', [DriversController::class, 'update'])
+        ->middleware('can:driver.update')
+        ->name('drivers.update');
 
     // Plantas de tratamiento del operador activo (U-1a). Mismo stack que los demas
     // index: authZ por permiso via can:plant.view (Gate::authorize -> honra

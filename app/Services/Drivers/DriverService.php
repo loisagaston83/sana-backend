@@ -3,6 +3,7 @@
 namespace App\Services\Drivers;
 
 use App\Models\Driver;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -23,5 +24,44 @@ class DriverService
     public function listForActiveOperator(): Collection
     {
         return Driver::orderBy('last_name')->get();
+    }
+
+    /**
+     * Chofer del operador ACTIVO por uuid. El global scope acota al operador
+     * bindeado -> uuid de otro operador NO matchea y firstOrFail lanza 404.
+     */
+    public function findForActiveOperator(string $uuid): Driver
+    {
+        return Driver::where('uuid', $uuid)->firstOrFail();
+    }
+
+    /**
+     * Crea un Chofer en el operador ACTIVO. Mapea user_uuid -> user_id (la persona,
+     * identidad global; el vinculo lo valido el StoreDriverRequest). operator_id lo
+     * setea BelongsToOperator. refresh() recarga los defaults DB (status 'active').
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function create(array $data): Driver
+    {
+        $user = User::where('uuid', $data['user_uuid'])->firstOrFail();
+        unset($data['user_uuid']);
+        $data['user_id'] = $user->id;
+
+        return Driver::create($data)->refresh();
+    }
+
+    /**
+     * Actualiza un Chofer del operador ACTIVO (resuelto + scopeado por uuid). user_id
+     * NO se toca (la persona del legajo es inmutable, ver UpdateDriverRequest).
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function update(string $uuid, array $data): Driver
+    {
+        $driver = $this->findForActiveOperator($uuid);
+        $driver->update($data);
+
+        return $driver->refresh();
     }
 }
