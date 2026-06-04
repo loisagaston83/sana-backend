@@ -100,8 +100,9 @@ lo que consume la PWA del Recolector (SANA-4, F1).
 - **Relaciones**: `belongsTo` Route, GeneratorSucursal.
 - **Reglas**: `sucursal_id` del mismo operador. Solo editable con la Route en `draft`.
 - **Índices**: `unique (route_id, sequence_order)`.
-- **Gap diferido**: "tipos de residuo esperados por parada" — derivados del Generador/Sucursal en el
-  MVP (contracts es SANA-6). A confirmar (research §I).
+- **Tipos de residuo esperados por parada** (P60, Opción A): son un atributo de la **Sucursal**
+  (`residue_types` por sucursal). NO se modela en SANA-3; el pivote `sucursal_residue_type` y la
+  validación por parada se agregan antes de SANA-4 (research §I, supuesto S36).
 
 ## pickup_requests
 

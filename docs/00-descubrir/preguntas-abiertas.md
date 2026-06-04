@@ -22,6 +22,7 @@ Priorizadas: **bloqueante** / **alta** / **media** / **baja**.
 | P13 | ¿Cómo se hace hoy el seguimiento de la bolsa individual? | Pregunta de trazabilidad real | Operativa SANA |
 | P14 | ¿La firma del Generador puede ser digital/en pantalla, o la norma exige firma física? | Viabilidad del flujo end-to-end digital | Legal + asesor regulatorio |
 | P15 | ¿Quién genera las rutas hoy y cómo? | Define si el módulo reemplaza o digitaliza | Operativa SANA |
+| P60 | ¿Cuál es la fuente de verdad de los "tipos de residuo esperados" en cada Sucursal/parada? | **CERRADA (2026-06-04): Opción A — atributo de la Sucursal (`residue_types` habilitados por sucursal). Acción: modelar el pivote `sucursal_residue_type` antes de SANA-4; SANA-3 quedó con compatibilidad vehículo↔planta. Confirmar con Operativa que el dato vive a nivel Sucursal (no varía por contrato).** | Cerrado |
 | P32 | ¿Qué balanzas usan hoy? Modelo, precisión, capacidad máxima | Define si en fase 2 conviene integración Bluetooth | Operativa SANA |
 | P33 | ¿Cuántos responsables hay típicamente por sucursal? | UX de selección del responsable en PWA | Operativa SANA |
 | P39 | ¿Cómo se identifican las bolsas por Pickup al llegar a planta? | **CERRADA: talonarios QR pre-impresos (D30).** | Cerrado |
@@ -87,3 +88,4 @@ Priorizadas: **bloqueante** / **alta** / **media** / **baja**.
 - 2026-05-15: P1-P10 (triage inicial).
 - 2026-05-16: P11-P18 (Miro). P11 cerrada (SIMEL = competidor).
 - 2026-05-19: P19-P59 (Rondas 1-4 completas). P39 y P52 cerradas.
+- 2026-06-04: P60 (gap "tipos de residuo esperados por parada", emergido en implementación SANA-3). Bloqueante para SANA-4.

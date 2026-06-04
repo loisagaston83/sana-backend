@@ -97,13 +97,14 @@ supuestos provisorios del spec).
 - **Alternativas**: motor cron-like genérico — complejidad innecesaria para el MVP. Rechazada.
 - **Fuente**: S35, ADR-0024.
 
-## §I — Origen de "tipos de residuo esperados por parada" (gap diferido)
+## §I — Origen de "tipos de residuo esperados por parada" (RESUELTO, P60)
 
-- **Decisión (provisoria MVP)**: derivar los tipos esperados de los tipos habilitados del
-  Generador/Sucursal, dado que `contracts` (SANA-6) aún no existe. A **confirmar** con Operativa SANA
-  antes de implementar la compatibilidad fina.
-- **Rationale**: el flujo SANA-4 los toma del contrato, pero no hay contratos todavía; se necesita una
-  fuente para la guarda de compatibilidad (§F).
-- **Alternativas**: omitir la validación de compatibilidad hasta SANA-6 — debilita la guarda de
-  publicación. Diferible, pero se prefiere el default derivado.
-- **Fuente**: spec §Assumptions, gap `contracts`/SANA-6.
+- **Decisión (P60, 2026-06-04 — Opción A)**: los tipos esperados son un **atributo de la Sucursal**
+  (`residue_types` habilitados por sucursal, pivote `sucursal_residue_type`). No dependen del contrato
+  (SANA-6).
+- **Alcance en SANA-3**: NO se modela todavía. La guarda de publicación valida sólo vehículo↔planta
+  (§F). El pivote `sucursal_residue_type` y la validación por parada se agregan **antes de SANA-4** (la
+  PWA los consume en F1).
+- **Alternativas descartadas**: (B) tomar del contrato → acoplaba SANA-4 a SANA-6; (C) capturar recién
+  en el Pickup → perdía la validación "esperado vs. encontrado" en campo.
+- **Fuente**: P60 (decisión), supuesto S36.
