@@ -64,6 +64,15 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'resolve.operator'])->group(fun
     Route::get('vehicles', [VehiclesController::class, 'index'])
         ->middleware('can:vehicle.view')
         ->name('vehicles.index');
+    Route::get('vehicles/{uuid}', [VehiclesController::class, 'show'])
+        ->middleware('can:vehicle.view')
+        ->name('vehicles.show');
+    Route::post('vehicles', [VehiclesController::class, 'store'])
+        ->middleware('can:vehicle.create')
+        ->name('vehicles.store');
+    Route::match(['put', 'patch'], 'vehicles/{uuid}', [VehiclesController::class, 'update'])
+        ->middleware('can:vehicle.update')
+        ->name('vehicles.update');
 
     // Choferes del operador activo (U-1a). Mismo stack que vehicles index: authZ por
     // permiso via can:driver.view (Gate::authorize -> honra Gate::before del

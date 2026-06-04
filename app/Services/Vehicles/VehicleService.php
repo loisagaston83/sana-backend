@@ -24,4 +24,37 @@ class VehicleService
     {
         return Vehicle::orderBy('plate')->get();
     }
+
+    /**
+     * Vehiculo del operador ACTIVO por uuid. El global scope acota al operador
+     * bindeado -> uuid de otro operador NO matchea y firstOrFail lanza 404.
+     */
+    public function findForActiveOperator(string $uuid): Vehicle
+    {
+        return Vehicle::where('uuid', $uuid)->firstOrFail();
+    }
+
+    /**
+     * Crea un Vehiculo en el operador ACTIVO. operator_id lo setea BelongsToOperator.
+     * refresh() recarga los defaults DB (p. ej. status 'active').
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function create(array $data): Vehicle
+    {
+        return Vehicle::create($data)->refresh();
+    }
+
+    /**
+     * Actualiza un Vehiculo del operador ACTIVO (resuelto + scopeado por uuid).
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function update(string $uuid, array $data): Vehicle
+    {
+        $vehicle = $this->findForActiveOperator($uuid);
+        $vehicle->update($data);
+
+        return $vehicle->refresh();
+    }
 }
