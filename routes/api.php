@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\Account\AccountController;
 use App\Http\Controllers\Api\Auth\AuthController;
+use App\Http\Controllers\Api\Generators\GeneratorsController;
 use App\Http\Controllers\Api\Users\UsersController;
 use Illuminate\Support\Facades\Route;
 
@@ -37,4 +38,11 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'resolve.operator'])->group(fun
     Route::get('users', [UsersController::class, 'index'])
         ->middleware('can:user.view')
         ->name('users.index');
+
+    // Generadores del operador activo (U-1a). Mismo stack que users index: authZ
+    // por permiso via can:generator.view (Gate::authorize -> honra Gate::before del
+    // super-admin, ADR-0020/0015). Aislamiento por global scope de BelongsToOperator.
+    Route::get('generators', [GeneratorsController::class, 'index'])
+        ->middleware('can:generator.view')
+        ->name('generators.index');
 });
