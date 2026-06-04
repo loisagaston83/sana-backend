@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\Account\AccountController;
 use App\Http\Controllers\Api\Auth\AuthController;
 use App\Http\Controllers\Api\Drivers\DriversController;
 use App\Http\Controllers\Api\Generators\GeneratorsController;
+use App\Http\Controllers\Api\Plants\PlantsController;
 use App\Http\Controllers\Api\Users\UsersController;
 use App\Http\Controllers\Api\Vehicles\VehiclesController;
 use Illuminate\Support\Facades\Route;
@@ -61,4 +62,11 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'resolve.operator'])->group(fun
     Route::get('drivers', [DriversController::class, 'index'])
         ->middleware('can:driver.view')
         ->name('drivers.index');
+
+    // Plantas de tratamiento del operador activo (U-1a). Mismo stack que los demas
+    // index: authZ por permiso via can:plant.view (Gate::authorize -> honra
+    // Gate::before del super-admin, ADR-0020/0015). Aislamiento por global scope.
+    Route::get('plants', [PlantsController::class, 'index'])
+        ->middleware('can:plant.view')
+        ->name('plants.index');
 });
