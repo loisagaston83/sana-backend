@@ -48,6 +48,15 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'resolve.operator'])->group(fun
     Route::get('generators', [GeneratorsController::class, 'index'])
         ->middleware('can:generator.view')
         ->name('generators.index');
+    Route::get('generators/{uuid}', [GeneratorsController::class, 'show'])
+        ->middleware('can:generator.view')
+        ->name('generators.show');
+    Route::post('generators', [GeneratorsController::class, 'store'])
+        ->middleware('can:generator.create')
+        ->name('generators.store');
+    Route::match(['put', 'patch'], 'generators/{uuid}', [GeneratorsController::class, 'update'])
+        ->middleware('can:generator.update')
+        ->name('generators.update');
 
     // Vehiculos del operador activo (U-1a). Mismo stack que generators index: authZ
     // por permiso via can:vehicle.view (Gate::authorize -> honra Gate::before del
