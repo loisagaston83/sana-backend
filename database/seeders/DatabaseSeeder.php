@@ -11,7 +11,8 @@ class DatabaseSeeder extends Seeder
      *
      * Orden: permisos + rol super-admin, luego operadores (ancla del rol), luego
      * el usuario super-admin (depende de ambos). ResidueTypeSeeder es catálogo
-     * global sin FK → orden no crítico, va junto a los demás globales.
+     * global sin FK → orden no crítico, va junto a los demás globales. UserSeeder
+     * va último: depende de roles de negocio + operadores ya sembrados.
      */
     public function run(): void
     {
@@ -21,6 +22,7 @@ class DatabaseSeeder extends Seeder
             OperatorSeeder::class,
             ResidueTypeSeeder::class,
             SuperAdminSeeder::class,
+            UserSeeder::class,
         ]);
     }
 }

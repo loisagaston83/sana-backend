@@ -29,9 +29,21 @@ class AuthSeederTest extends TestCase
 
     private const SUPERADMIN_EMAIL = 'superadmin@sana.local';
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // DatabaseSeeder ahora incluye UserSeeder, que hace fail-fast sin
+        // SANA_DEMO_PASSWORD. Estos tests siembran el set completo, así que la
+        // env demo debe estar presente; acá no se asertan los usuarios demo
+        // (eso es responsabilidad de UserSeederTest).
+        $this->setDemoPassword('demo-secret-test');
+    }
+
     protected function tearDown(): void
     {
         $this->setSuperAdminPassword(null);
+        $this->setDemoPassword(null);
         parent::tearDown();
     }
 
@@ -48,6 +60,21 @@ class AuthSeederTest extends TestCase
         $_ENV['SANA_SUPERADMIN_PASSWORD'] = $value;
         $_SERVER['SANA_SUPERADMIN_PASSWORD'] = $value;
         putenv('SANA_SUPERADMIN_PASSWORD='.$value);
+    }
+
+    /** Setea/limpia SANA_DEMO_PASSWORD (UserSeeder, vía DatabaseSeeder) en las tres fuentes que lee env(). */
+    private function setDemoPassword(?string $value): void
+    {
+        if ($value === null) {
+            unset($_ENV['SANA_DEMO_PASSWORD'], $_SERVER['SANA_DEMO_PASSWORD']);
+            putenv('SANA_DEMO_PASSWORD');
+
+            return;
+        }
+
+        $_ENV['SANA_DEMO_PASSWORD'] = $value;
+        $_SERVER['SANA_DEMO_PASSWORD'] = $value;
+        putenv('SANA_DEMO_PASSWORD='.$value);
     }
 
     private function catalogPermissions(): array
