@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\Account\AccountController;
 use App\Http\Controllers\Api\Auth\AuthController;
 use App\Http\Controllers\Api\Generators\GeneratorsController;
 use App\Http\Controllers\Api\Users\UsersController;
+use App\Http\Controllers\Api\Vehicles\VehiclesController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -45,4 +46,11 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'resolve.operator'])->group(fun
     Route::get('generators', [GeneratorsController::class, 'index'])
         ->middleware('can:generator.view')
         ->name('generators.index');
+
+    // Vehiculos del operador activo (U-1a). Mismo stack que generators index: authZ
+    // por permiso via can:vehicle.view (Gate::authorize -> honra Gate::before del
+    // super-admin, ADR-0020/0015). Aislamiento por global scope de BelongsToOperator.
+    Route::get('vehicles', [VehiclesController::class, 'index'])
+        ->middleware('can:vehicle.view')
+        ->name('vehicles.index');
 });
