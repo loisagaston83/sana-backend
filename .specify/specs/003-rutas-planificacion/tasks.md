@@ -25,7 +25,7 @@ en cada historia.
 
 ## Phase 1: Setup (Shared Infrastructure)
 
-- [ ] T001 Crear estructura de carpetas del dominio Logística: `app/Http/Controllers/Api/Logistica/`, `app/Http/Requests/Logistica/`, `app/Services/Logistica/`, `app/Console/Commands/`, `tests/Feature/Logistica/`, `tests/Unit/Logistica/` (per plan.md)
+- [x] T001 Crear estructura de carpetas del dominio Logística: `app/Http/Controllers/Api/Logistica/`, `app/Http/Requests/Logistica/`, `app/Services/Logistica/`, `app/Console/Commands/`, `tests/Feature/Logistica/`, `tests/Unit/Logistica/` (per plan.md)
 
 ---
 
@@ -34,17 +34,17 @@ en cada historia.
 **⚠️ CRITICAL**: Ninguna user story puede empezar hasta completar esta fase. El esquema de DB y los
 permisos son infraestructura compartida (FKs interdependientes entre las 5 tablas).
 
-- [ ] T002 Agregar constantes `route.*` (view, create, update, publish, close, delete), `route_template.*` (view, create, update, delete) y `pickup_request.*` (view, create, assign, cancel) en `app/Auth/Permissions.php` (research §G)
-- [ ] T003 Asignar los permisos nuevos al rol `Administrativo` en `database/seeders/RoleSeeder.php` (depende T002); documentar `php artisan permission:cache-reset`
-- [ ] T004 Migración `create_route_templates_table` (uuid, operator_id FK, plant_id FK, name, recurrence json, active, timestamps, softDeletes) en `database/migrations/`
-- [ ] T005 Migración `create_route_template_stops_table` (uuid, operator_id, template_id FK cascade, sucursal_id FK, sequence_order, estimated_duration_min, unique(template_id, sequence_order)) (depende T004)
-- [ ] T006 Migración `create_routes_table` (uuid, operator_id FK, plant_id FK, template_id FK nullable, driver_id FK nullable, vehicle_id FK nullable, scheduled_at, status enum default draft, published_at/started_at/completed_at/closed_at, notes, timestamps, softDeletes; idx(operator_id, scheduled_at); unique(template_id, scheduled_at)) (depende T004)
-- [ ] T007 Migración `create_route_stops_table` (uuid, operator_id, route_id FK cascade, sucursal_id FK, sequence_order, estimated_duration_min, unique(route_id, sequence_order)) (depende T006)
-- [ ] T008 Migración `create_pickup_requests_table` (uuid, operator_id FK, sucursal_id FK, urgency enum, preferred_window, notes, status enum default pending, assigned_route_id FK nullable, idx(operator_id, status), timestamps, softDeletes) (depende T006)
-- [ ] T009 [P] Modelos `RouteTemplate` y `RouteTemplateStop` en `app/Models/` (extends BaseAuditableModel; BelongsToOperator + HasUuid + SoftDeletes; cast `recurrence`→array; `RouteTemplateStop::tenantParentRelation()` → `'template'`; relaciones)
-- [ ] T010 [P] Modelos `Route` y `RouteStop` en `app/Models/` (traits; `status` FUERA de `$fillable` — ADR-0023; casts de timestamps; relaciones driver/vehicle/plant/template/stops; `RouteStop::tenantParentRelation()` → `'route'`)
-- [ ] T011 [P] Modelo `PickupRequest` en `app/Models/PickupRequest.php` (traits; relación `assignedRoute`)
-- [ ] T012 [P] Factories `RouteTemplateFactory`, `RouteTemplateStopFactory`, `RouteFactory`, `RouteStopFactory`, `PickupRequestFactory` en `database/factories/` (para tests)
+- [x] T002 Agregar constantes `route.*` (view, create, update, publish, close, delete), `route_template.*` (view, create, update, delete) y `pickup_request.*` (view, create, assign, cancel) en `app/Auth/Permissions.php` (research §G)
+- [x] T003 Asignar los permisos nuevos al rol `Administrativo` en `database/seeders/RoleSeeder.php` (depende T002); documentar `php artisan permission:cache-reset`
+- [x] T004 Migración `create_route_templates_table` (uuid, operator_id FK, plant_id FK, name, recurrence json, active, timestamps, softDeletes) en `database/migrations/`
+- [x] T005 Migración `create_route_template_stops_table` (uuid, operator_id, template_id FK cascade, sucursal_id FK, sequence_order, estimated_duration_min, unique(template_id, sequence_order)) (depende T004)
+- [x] T006 Migración `create_routes_table` (uuid, operator_id FK, plant_id FK, template_id FK nullable, driver_id FK nullable, vehicle_id FK nullable, scheduled_at, status enum default draft, published_at/started_at/completed_at/closed_at, notes, timestamps, softDeletes; idx(operator_id, scheduled_at); unique(template_id, scheduled_at)) (depende T004)
+- [x] T007 Migración `create_route_stops_table` (uuid, operator_id, route_id FK cascade, sucursal_id FK, sequence_order, estimated_duration_min, unique(route_id, sequence_order)) (depende T006)
+- [x] T008 Migración `create_pickup_requests_table` (uuid, operator_id FK, sucursal_id FK, urgency enum, preferred_window, notes, status enum default pending, assigned_route_id FK nullable, idx(operator_id, status), timestamps, softDeletes) (depende T006)
+- [x] T009 [P] Modelos `RouteTemplate` y `RouteTemplateStop` en `app/Models/` (extends BaseAuditableModel; BelongsToOperator + HasUuid + SoftDeletes; cast `recurrence`→array; `RouteTemplateStop::tenantParentRelation()` → `'template'`; relaciones)
+- [x] T010 [P] Modelos `Route` y `RouteStop` en `app/Models/` (traits; `status` FUERA de `$fillable` — ADR-0023; casts de timestamps; relaciones driver/vehicle/plant/template/stops; `RouteStop::tenantParentRelation()` → `'route'`)
+- [x] T011 [P] Modelo `PickupRequest` en `app/Models/PickupRequest.php` (traits; relación `assignedRoute`)
+- [x] T012 [P] Factories `RouteTemplateFactory`, `RouteTemplateStopFactory`, `RouteFactory`, `RouteStopFactory`, `PickupRequestFactory` en `database/factories/` (para tests)
 
 **Checkpoint**: esquema migrado, modelos y permisos listos — las user stories pueden comenzar.
 
@@ -60,20 +60,20 @@ las guardas regulatorias; queda disponible para el chofer.
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T013 [P] [US1] Feature test CRUD de rutas + aislamiento multi-tenant + permisos (401/403) en `tests/Feature/Logistica/RoutesCrudTest.php`
-- [ ] T014 [P] [US1] Feature test de `POST /routes/{uuid}/publish` cubriendo guarda completa (no_stops, missing_assignment, caa_expired, incompatible_residue, invalid_state) y `POST /close` en `tests/Feature/Logistica/RoutePublishTest.php`
-- [ ] T015 [P] [US1] Unit test de transiciones y guardas de `RouteService` en `tests/Unit/Logistica/RouteServiceTest.php`
+- [x] T013 [P] [US1] Feature test CRUD de rutas + aislamiento multi-tenant + permisos (401/403) en `tests/Feature/Logistica/RoutesCrudTest.php`
+- [x] T014 [P] [US1] Feature test de `POST /routes/{uuid}/publish` cubriendo guarda completa (no_stops, missing_assignment, caa_expired, incompatible_residue, invalid_state) y `POST /close` en `tests/Feature/Logistica/RoutePublishTest.php`
+- [x] T015 [P] [US1] Unit test de transiciones y guardas de `RouteService` en `tests/Unit/Logistica/RouteServiceTest.php`
 
 ### Implementation for User Story 1
 
-- [ ] T016 [US1] `StoreRouteRequest` y `UpdateRouteRequest` con `Closure` cross-tenant (plant/driver/vehicle/sucursal del operador activo) y bloqueo si `status != draft` en `app/Http/Requests/Logistica/`
-- [ ] T017 [US1] `PutRouteStopsRequest` (sync de paradas, sucursal del operador, sequence_order único) en `app/Http/Requests/Logistica/PutRouteStopsRequest.php`
-- [ ] T018 [P] [US1] `RouteResource` (index) y `RouteDetailResource` (detalle con `stops`) en `app/Http/Resources/`
-- [ ] T019 [US1] Métodos de dominio `publish()/start()/complete()/close()` con guardas (CAA ADR-0013, compatibilidad vehículo↔residuo↔planta S20, asignación, paradas) en `app/Models/Route.php` (depende T010)
-- [ ] T020 [US1] `RouteService` (create/update/delete/syncStops + invocación de transiciones, en `DB::transaction`) en `app/Services/Logistica/RouteService.php` (depende T019, T016)
-- [ ] T021 [US1] `RoutesController` (index/show/store/update/destroy/publish/close) en `app/Http/Controllers/Api/Logistica/RoutesController.php` (depende T020, T018)
-- [ ] T022 [US1] `RouteStopsController` (`PUT /routes/{uuid}/stops`) en `app/Http/Controllers/Api/Logistica/RouteStopsController.php` (depende T020)
-- [ ] T023 [US1] Registrar rutas en `routes/api.php` (bloque Logística) con `can:route.view|create|update|delete|publish|close` (depende T021, T022)
+- [x] T016 [US1] `StoreRouteRequest` y `UpdateRouteRequest` con `Closure` cross-tenant (plant/driver/vehicle/sucursal del operador activo) y bloqueo si `status != draft` en `app/Http/Requests/Logistica/`
+- [x] T017 [US1] `PutRouteStopsRequest` (sync de paradas, sucursal del operador, sequence_order único) en `app/Http/Requests/Logistica/PutRouteStopsRequest.php`
+- [x] T018 [P] [US1] `RouteResource` (index) y `RouteDetailResource` (detalle con `stops`) en `app/Http/Resources/`
+- [x] T019 [US1] Métodos de dominio `publish()/start()/complete()/close()` con guardas (CAA ADR-0013, compatibilidad vehículo↔residuo↔planta S20, asignación, paradas) en `app/Models/Route.php` (depende T010)
+- [x] T020 [US1] `RouteService` (create/update/delete/syncStops + invocación de transiciones, en `DB::transaction`) en `app/Services/Logistica/RouteService.php` (depende T019, T016)
+- [x] T021 [US1] `RoutesController` (index/show/store/update/destroy/publish/close) en `app/Http/Controllers/Api/Logistica/RoutesController.php` (depende T020, T018)
+- [x] T022 [US1] `RouteStopsController` (`PUT /routes/{uuid}/stops`) en `app/Http/Controllers/Api/Logistica/RouteStopsController.php` (depende T020)
+- [x] T023 [US1] Registrar rutas en `routes/api.php` (bloque Logística) con `can:route.view|create|update|delete|publish|close` (depende T021, T022)
 
 **Checkpoint**: US1 funcional y testeable de forma independiente — MVP demo-able.
 

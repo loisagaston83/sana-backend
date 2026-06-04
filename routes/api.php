@@ -4,6 +4,8 @@ use App\Http\Controllers\Api\Account\AccountController;
 use App\Http\Controllers\Api\Auth\AuthController;
 use App\Http\Controllers\Api\Drivers\DriversController;
 use App\Http\Controllers\Api\Generators\GeneratorsController;
+use App\Http\Controllers\Api\Logistica\RoutesController;
+use App\Http\Controllers\Api\Logistica\RouteStopsController;
 use App\Http\Controllers\Api\Plants\PlantsController;
 use App\Http\Controllers\Api\Users\UsersController;
 use App\Http\Controllers\Api\Vehicles\VehiclesController;
@@ -105,4 +107,32 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'resolve.operator'])->group(fun
     Route::match(['put', 'patch'], 'plants/{uuid}', [PlantsController::class, 'update'])
         ->middleware('can:plant.update')
         ->name('plants.update');
+
+    // Rutas de recolección del operador activo (SANA-3, dominio Logística). authZ por
+    // permiso via can:route.* (Gate::authorize -> honra Gate::before del super-admin).
+    // status NO se edita por PATCH: las transiciones son endpoints de acción (ADR-0023).
+    Route::get('routes', [RoutesController::class, 'index'])
+        ->middleware('can:route.view')
+        ->name('routes.index');
+    Route::post('routes', [RoutesController::class, 'store'])
+        ->middleware('can:route.create')
+        ->name('routes.store');
+    Route::get('routes/{uuid}', [RoutesController::class, 'show'])
+        ->middleware('can:route.view')
+        ->name('routes.show');
+    Route::match(['put', 'patch'], 'routes/{uuid}', [RoutesController::class, 'update'])
+        ->middleware('can:route.update')
+        ->name('routes.update');
+    Route::delete('routes/{uuid}', [RoutesController::class, 'destroy'])
+        ->middleware('can:route.delete')
+        ->name('routes.destroy');
+    Route::put('routes/{uuid}/stops', [RouteStopsController::class, 'update'])
+        ->middleware('can:route.update')
+        ->name('routes.stops.update');
+    Route::post('routes/{uuid}/publish', [RoutesController::class, 'publish'])
+        ->middleware('can:route.publish')
+        ->name('routes.publish');
+    Route::post('routes/{uuid}/close', [RoutesController::class, 'close'])
+        ->middleware('can:route.close')
+        ->name('routes.close');
 });
