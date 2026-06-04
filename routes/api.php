@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\Account\AccountController;
 use App\Http\Controllers\Api\Auth\AuthController;
 use App\Http\Controllers\Api\Drivers\DriversController;
 use App\Http\Controllers\Api\Generators\GeneratorsController;
+use App\Http\Controllers\Api\Generators\SucursalesController;
 use App\Http\Controllers\Api\Logistica\PickupRequestsController;
 use App\Http\Controllers\Api\Logistica\RoutesController;
 use App\Http\Controllers\Api\Logistica\RouteStopsController;
@@ -61,6 +62,16 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'resolve.operator'])->group(fun
     Route::match(['put', 'patch'], 'generators/{uuid}', [GeneratorsController::class, 'update'])
         ->middleware('can:generator.update')
         ->name('generators.update');
+
+    // Sucursales del generador (parte del agregado Generator; reusa permiso
+    // generator.view). Lectura: listado anidado + detalle. Prerequisito del selector
+    // de paradas del front de rutas (SANA-3). Escritura → follow-up.
+    Route::get('generators/{uuid}/sucursales', [SucursalesController::class, 'index'])
+        ->middleware('can:generator.view')
+        ->name('generators.sucursales.index');
+    Route::get('sucursales/{uuid}', [SucursalesController::class, 'show'])
+        ->middleware('can:generator.view')
+        ->name('sucursales.show');
 
     // Vehiculos del operador activo (U-1a). Mismo stack que generators index: authZ
     // por permiso via can:vehicle.view (Gate::authorize -> honra Gate::before del

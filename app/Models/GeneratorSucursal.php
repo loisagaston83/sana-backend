@@ -6,6 +6,7 @@ use App\Models\Concerns\BelongsToOperator;
 use App\Models\Concerns\HasUuid;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -75,5 +76,14 @@ class GeneratorSucursal extends BaseAuditableModel
     public function generator(): BelongsTo
     {
         return $this->belongsTo(Generator::class);
+    }
+
+    /**
+     * Responsables (firmantes) de esta sucursal. Usado para responsibles_count en el
+     * listado (contracts/generators.md).
+     */
+    public function responsibles(): HasMany
+    {
+        return $this->hasMany(GeneratorResponsible::class, 'sucursal_id');
     }
 }
