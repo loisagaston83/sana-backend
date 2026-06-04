@@ -96,4 +96,13 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'resolve.operator'])->group(fun
     Route::get('plants', [PlantsController::class, 'index'])
         ->middleware('can:plant.view')
         ->name('plants.index');
+    Route::get('plants/{uuid}', [PlantsController::class, 'show'])
+        ->middleware('can:plant.view')
+        ->name('plants.show');
+    Route::post('plants', [PlantsController::class, 'store'])
+        ->middleware('can:plant.create')
+        ->name('plants.store');
+    Route::match(['put', 'patch'], 'plants/{uuid}', [PlantsController::class, 'update'])
+        ->middleware('can:plant.update')
+        ->name('plants.update');
 });

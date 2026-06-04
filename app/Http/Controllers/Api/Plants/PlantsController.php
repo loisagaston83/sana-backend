@@ -3,8 +3,12 @@
 namespace App\Http\Controllers\Api\Plants;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Plants\StorePlantRequest;
+use App\Http\Requests\Plants\UpdatePlantRequest;
+use App\Http\Resources\PlantDetailResource;
 use App\Http\Resources\PlantResource;
 use App\Services\Plants\PlantService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
@@ -30,6 +34,39 @@ class PlantsController extends Controller
     {
         return PlantResource::collection(
             $this->plants->listForActiveOperator()
+        );
+    }
+
+    /**
+     * GET /api/v1/plants/{uuid} — detalle de una planta del operador activo (404 si
+     * el uuid no existe o es de otro operador).
+     */
+    public function show(string $uuid): PlantDetailResource
+    {
+        return new PlantDetailResource(
+            $this->plants->findForActiveOperator($uuid)
+        );
+    }
+
+    /**
+     * POST /api/v1/plants — alta de planta en el operador activo (201).
+     */
+    public function store(StorePlantRequest $request): JsonResponse
+    {
+        $plant = $this->plants->create($request->validated());
+
+        return PlantDetailResource::make($plant)
+            ->response()
+            ->setStatusCode(201);
+    }
+
+    /**
+     * PUT|PATCH /api/v1/plants/{uuid} — edicion de una planta del operador activo.
+     */
+    public function update(UpdatePlantRequest $request, string $uuid): PlantDetailResource
+    {
+        return new PlantDetailResource(
+            $this->plants->update($uuid, $request->validated())
         );
     }
 }
