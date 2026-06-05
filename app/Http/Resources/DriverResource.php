@@ -26,6 +26,9 @@ class DriverResource extends JsonResource
             'first_name' => $this->first_name,
             'last_name' => $this->last_name,
             'dni' => $this->dni,
+            // email de la persona vinculada (User): lo usa el selector de chofer en el
+            // alta de rutas. Se eager-loadea en DriverService para evitar N+1.
+            'email' => $this->user?->email,
             'license_class' => $this->license_class,
             'license_expires_at' => $this->license_expires_at?->toDateString(),
             'status' => $this->status,

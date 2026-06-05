@@ -33,7 +33,8 @@ class RouteService
     {
         return Route::query()
             ->when($status !== null, fn ($q) => $q->where('status', $status))
-            ->with(['plant', 'driver', 'vehicle'])
+            // driver.user: el email del chofer se muestra en el listado (RouteResource).
+            ->with(['plant', 'driver.user', 'vehicle'])
             ->withCount('stops')
             ->orderByDesc('scheduled_at')
             ->get();

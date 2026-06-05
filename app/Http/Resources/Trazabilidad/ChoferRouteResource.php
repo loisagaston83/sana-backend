@@ -45,7 +45,7 @@ class ChoferRouteResource extends JsonResource
                             'code' => $rt->code,
                             'name' => $rt->name,
                         ])->values(),
-                        'responsibles' => $stop->sucursal->responsibles->map(fn ($r) => [
+                        'responsibles' => $stop->sucursal->activeResponsibles->map(fn ($r) => [
                             'uuid' => $r->uuid,
                             'name' => $r->name,
                         ])->values(),

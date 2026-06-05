@@ -49,7 +49,7 @@ class ChoferRouteService
                 'plant',
                 'vehicle',
                 'stops.sucursal.residueTypes',
-                'stops.sucursal.responsibles',
+                'stops.sucursal.activeResponsibles',
             ])
             ->first();
 

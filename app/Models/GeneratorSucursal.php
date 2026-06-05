@@ -81,8 +81,7 @@ class GeneratorSucursal extends BaseAuditableModel
 
     /**
      * Tipos de residuo ESPERADOS en esta sucursal (P60 → S36). Pivote puro
-     * sucursal_residue_type (PK compuesta, sin status/timestamps): belongsToMany
-     * simple. Fuente de `expected_residue_types` en F1 (GET /me/route-today).
+     * sucursal_residue_type. Fuente de `expected_residue_types` en F1 (GET /me/route-today).
      */
     public function residueTypes(): BelongsToMany
     {
@@ -90,10 +89,19 @@ class GeneratorSucursal extends BaseAuditableModel
     }
 
     /**
-     * Responsables HABILITADOS a firmar troqueles en esta sucursal (solo `active`,
-     * data-model §4). Lo consume F1 (GET /me/route-today) para ofrecer firmantes.
+     * Responsables de la sucursal (TODOS). Usado para responsibles_count en el listado
+     * de gestión (contracts/generators.md, SANA-2).
      */
     public function responsibles(): HasMany
+    {
+        return $this->hasMany(GeneratorResponsible::class, 'sucursal_id');
+    }
+
+    /**
+     * Responsables HABILITADOS a firmar (solo `active`, data-model §4). Lo consume F1
+     * (GET /me/route-today): el chofer no debe ver firmantes inactivos.
+     */
+    public function activeResponsibles(): HasMany
     {
         return $this->hasMany(GeneratorResponsible::class, 'sucursal_id')->where('active', true);
     }
