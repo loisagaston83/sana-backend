@@ -24,6 +24,7 @@ Este archivo es el **contexto raíz** para trabajar con IA en este repo. Se carg
 | `darkaonline/l5-swagger` | Documentación OpenAPI/Swagger |
 | `maatwebsite/excel` | Exportación a Excel |
 | `owen-it/laravel-auditing` | Auditoría de modelos sensibles |
+| `barryvdh/laravel-dompdf` | PDF del troquel (SANA-4, ADR-0027) |
 
 Lista heredada del estilo Matrice. Agregar paquetes solo cuando se justifique en un ADR (`docs/01-disenar/adr/`).
 
