@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\Logistica\RoutesController;
 use App\Http\Controllers\Api\Logistica\RouteStopsController;
 use App\Http\Controllers\Api\Logistica\RouteTemplatesController;
 use App\Http\Controllers\Api\Plants\PlantsController;
+use App\Http\Controllers\Api\Trazabilidad\ChoferRouteController;
 use App\Http\Controllers\Api\Users\UsersController;
 use App\Http\Controllers\Api\Vehicles\VehiclesController;
 use Illuminate\Support\Facades\Route;
@@ -39,6 +40,12 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'resolve.operator'])->group(fun
 
     // Roles y permisos efectivos del usuario en el operador activo.
     Route::get('/me/context', [AccountController::class, 'context'])->name('account.context');
+
+    // Recolector (SANA-4, F1): ruta publicada del día del chofer autenticado.
+    // route.view_own → solo su propia ruta; el global scope aísla por operador.
+    Route::get('/me/route-today', [ChoferRouteController::class, 'routeToday'])
+        ->middleware('can:route.view_own')
+        ->name('me.route-today');
 
     // Usuarios del operador activo (U-1a). authZ por permiso via can: (Gate::authorize
     // -> honra Gate::before del super-admin, ADR-0020/0015), no via permission: de Spatie.

@@ -7,6 +7,7 @@ use App\Models\Concerns\HasUuid;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -86,5 +87,14 @@ class GeneratorSucursal extends BaseAuditableModel
     public function residueTypes(): BelongsToMany
     {
         return $this->belongsToMany(ResidueType::class, 'sucursal_residue_type', 'sucursal_id', 'residue_type_id');
+    }
+
+    /**
+     * Responsables HABILITADOS a firmar troqueles en esta sucursal (solo `active`,
+     * data-model §4). Lo consume F1 (GET /me/route-today) para ofrecer firmantes.
+     */
+    public function responsibles(): HasMany
+    {
+        return $this->hasMany(GeneratorResponsible::class, 'sucursal_id')->where('active', true);
     }
 }
