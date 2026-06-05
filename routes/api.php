@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\Logistica\RouteStopsController;
 use App\Http\Controllers\Api\Logistica\RouteTemplatesController;
 use App\Http\Controllers\Api\Plants\PlantsController;
 use App\Http\Controllers\Api\Trazabilidad\ChoferRouteController;
+use App\Http\Controllers\Api\Trazabilidad\PickupAttachmentController;
 use App\Http\Controllers\Api\Trazabilidad\PickupSyncController;
 use App\Http\Controllers\Api\Users\UsersController;
 use App\Http\Controllers\Api\Vehicles\VehiclesController;
@@ -52,6 +53,16 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'resolve.operator'])->group(fun
     Route::post('/pickups', [PickupSyncController::class, 'store'])
         ->middleware('can:pickup.complete')
         ->name('pickups.store');
+
+    // Recolector (SANA-4, F2): foto(s) del retiro (multipart, idempotente por uuid).
+    Route::post('/pickups/{uuid}/attachments', [PickupAttachmentController::class, 'store'])
+        ->middleware('can:pickup.complete')
+        ->name('pickups.attachments.store');
+
+    // Recolector (SANA-4, F2b): cancelar una parada con motivo (no emite troquel).
+    Route::post('/pickups/{uuid}/cancel', [PickupSyncController::class, 'cancel'])
+        ->middleware('can:pickup.complete')
+        ->name('pickups.cancel');
 
     // Usuarios del operador activo (U-1a). authZ por permiso via can: (Gate::authorize
     // -> honra Gate::before del super-admin, ADR-0020/0015), no via permission: de Spatie.

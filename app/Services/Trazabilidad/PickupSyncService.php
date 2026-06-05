@@ -81,6 +81,49 @@ class PickupSyncService
     }
 
     /**
+     * Cancela una parada (F2b). Idempotente por uuid: re-cancelar devuelve el existente;
+     * cancelar uno ya completado → 409 inmutable. NO emite troquel.
+     *
+     * @param  array<string, mixed>  $data  payload validado (CancelPickupRequest) + uuid de la URL
+     * @return array{0: Pickup, 1: bool} [pickup, created]
+     */
+    public function cancel(array $data): array
+    {
+        $existing = Pickup::where('uuid', $data['uuid'])->first();
+
+        if ($existing !== null) {
+            if ($existing->isCompleted()) {
+                throw PickupSyncException::immutable();
+            }
+
+            // Ya cancelado (o en captura): idempotente, no se vuelve a crear.
+            return [$existing, false];
+        }
+
+        $route = Route::where('uuid', $data['route_uuid'])->firstOrFail();
+        $sucursal = GeneratorSucursal::where('uuid', $data['sucursal_uuid'])->firstOrFail();
+
+        $pickup = DB::transaction(function () use ($data, $route, $sucursal) {
+            $pickup = Pickup::create([
+                'uuid' => $data['uuid'],
+                'route_id' => $route->id,
+                'sucursal_id' => $sucursal->id,
+                'arrived_at' => $data['arrived_at'] ?? null,
+                'arrived_lat' => $data['arrived_lat'] ?? null,
+                'arrived_lng' => $data['arrived_lng'] ?? null,
+                'cancellation_reason' => $data['cancellation_reason'],
+                'cancellation_notes' => $data['cancellation_notes'] ?? null,
+            ]);
+
+            $pickup->cancel();
+
+            return $pickup;
+        });
+
+        return [$pickup->refresh(), true];
+    }
+
+    /**
      * Re-envío del mismo uuid: idempotente si el payload coincide (mismo cierre);
      * si difiere y el pickup ya es inmutable → 409 (Art. V).
      *
