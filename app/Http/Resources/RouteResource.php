@@ -25,6 +25,8 @@ class RouteResource extends JsonResource
             'driver' => $this->driver ? [
                 'uuid' => $this->driver->uuid,
                 'name' => trim($this->driver->first_name.' '.$this->driver->last_name),
+                // email de la persona vinculada (User): se muestra en la columna Chofer.
+                'email' => $this->driver->user?->email,
             ] : null,
             'vehicle' => $this->vehicle ? ['uuid' => $this->vehicle->uuid, 'plate' => $this->vehicle->plate] : null,
             'stops_count' => $this->stops_count ?? $this->stops()->count(),
