@@ -35,15 +35,17 @@ punto sin resolver que requiere un ADR nuevo (§E — librería de PDF).
   separado del `AppShell` de back-office, en el mismo front.
 - **Fuente**: ADR-0026.
 
-## §E — Troquel digital (PDF) — DECISIÓN PARCIAL (pendiente ADR)
+## §E — Troquel digital (PDF) — RESUELTO (ADR-0027)
 
 - **Decidido**: el **código TRQ** (`TRQ-YYMMDD-NNNN`) se asigna **al sincronizar** con **lock pesimista**
   sobre `pickup_code_sequences` (no offline); el troquel es **inmutable**, se sella con **hash SHA-256 +
   timestamp del servidor** (S29, no AFIP/blockchain), el PDF se sube a **S3** y se notifica por email; la
   generación va en un **job** (queue database).
-- **Pendiente (ADR)**: **qué librería** genera el PDF (`barryvdh/laravel-dompdf` vs `spatie/laravel-pdf`
-  vs otra). Es una dependencia fuera de la lista del Art. I → requiere ADR antes de F5.
-- **Fuente**: flujo F5, S29, Constitución Art. I/V.
+- **Resuelto (ADR-0027)**: la librería de PDF es **`barryvdh/laravel-dompdf`** (PHP puro). Se descartó
+  `spatie/laravel-pdf` por requerir Chromium/Node headless en el worker, lo que contradice el MVP de
+  infra propia (S33); el troquel es un documento estructurado simple y el pipeline F5 ya estaba escrito
+  sobre DomPDF.
+- **Fuente**: flujo F5, S29, Constitución Art. I/V, ADR-0027.
 
 ## §F — Captura de GPS en taps explícitos
 

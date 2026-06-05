@@ -133,8 +133,8 @@ Feature activa: **004-pwa-recolector-pickup** (`feature/SANA-4-pwa-recolector`)
 Phase 1 (Design & Contracts) completada.
 
 Decisiones de diseño: ADR-0006 (PWA offline-first), ADR-0007 (UUIDs cliente), ADR-0025 (acceso móvil
-HTTPS + cookie-based), ADR-0026 (shell mobile-first), flujo `flujos/sana-4-pwa-recolector.md` (F1–F5).
-Gate abierto: ADR de la librería de PDF del troquel (Constitution Art. I).
+HTTPS + cookie-based), ADR-0026 (shell mobile-first), ADR-0027 (PDF del troquel = barryvdh/laravel-dompdf),
+flujo `flujos/sana-4-pwa-recolector.md` (F1–F5). Constitution Check sin gates abiertos.
 
 Artefactos de diseño en `.specify/specs/004-pwa-recolector-pickup/`:
 - `plan.md` — plan técnico, Constitution Check, estructura (dominio `App\Services\Trazabilidad` + PWA front)

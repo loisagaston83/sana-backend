@@ -30,6 +30,7 @@
 | ADR-0024 | Lock window de 24h y materialización de RouteTemplate vía scheduler | Propuesta |
 | ADR-0025 | Acceso móvil de la PWA del Recolector — HTTPS + dominio compartido, sin auth por token | Propuesta |
 | ADR-0026 | Layout mobile-first dedicado para el Recolector, separado del AppShell | Propuesta |
+| ADR-0027 | Librería de generación de PDF del troquel — barryvdh/laravel-dompdf | Propuesta |
 
 ## Reglas
 

@@ -62,7 +62,7 @@ fijo durante el turno.
 
 | Artículo | Requisito | Estado | Nota |
 |---|---|---|---|
-| I — Stack | Laravel 12 / MySQL / queue DB / **S3** / sin deps fuera de lista sin ADR | ⚠️ **GATE** | S3 ya está en la lista (PDFs/fotos/troqueles). **La librería de PDF del troquel NO está en la lista → requiere un ADR** antes de implementar F5 (ver Complexity Tracking). Front: vite-plugin-pwa + Dexie ya justificados por ADR-0006 |
+| I — Stack | Laravel 12 / MySQL / queue DB / **S3** / sin deps fuera de lista sin ADR | ✅ PASS | S3 ya está en la lista (PDFs/fotos/troqueles). Librería de PDF del troquel resuelta por **ADR-0027** (`barryvdh/laravel-dompdf`). Front: vite-plugin-pwa + Dexie ya justificados por ADR-0006 |
 | II — Arquitectura | FormRequest → Controller → Service → Model → Resource; Jobs para diferibles | ✅ PASS | Troquel en Job (queue); sync en services idempotentes; `DB::transaction` |
 | III — UUIDs offline | dos IDs (id + uuid cliente) en entidades offline | ✅ PASS (aplica) | Pickup/PickupItem/PickupAttachment/PickupCorrection **aceptan** el uuid del cliente (ADR-0007), no lo autogeneran |
 | IV — Tests | aislamiento multi-tenant + permisos + reglas de estado + offline | ✅ PASS | Set de gating del flujo §410-421 |
@@ -73,8 +73,9 @@ fijo durante el turno.
 | IX — Agentes V2 | Services en namespaces extraíbles | ✅ PASS | SANA-4 puebla `App\Services\Trazabilidad` |
 | X — SDD | flujo spec-kit | ✅ PASS | Esta es la Phase 1 |
 
-**Resultado:** un gate abierto — **ADR de la librería de PDF del troquel** (Art. I). No bloquea el
-diseño de datos/sync, pero **sí** la implementación de F5. Se registra en Complexity Tracking.
+**Resultado:** sin gates abiertos. El único gate (Art. I — librería de PDF del troquel) quedó resuelto
+por **ADR-0027** (`barryvdh/laravel-dompdf`). El diseño de datos/sync/F1 nunca dependió de esto; ahora
+F5 también está desbloqueado.
 
 ## Project Structure
 
@@ -121,4 +122,4 @@ dedicada bajo `features/recolector` con su propio layout (ADR-0026), un solo bui
 
 | Violation / Gate | Why Needed | Resolución |
 |---|---|---|
-| **Librería de PDF para el troquel** (dep fuera de la lista del Art. I) | El troquel es un PDF inmutable con valor legal (F5) | **Escribir un ADR** que elija la librería (p. ej. `barryvdh/laravel-dompdf` vs `spatie/laravel-pdf`) antes de implementar F5. El resto de SANA-4 (datos, sync, F1) no depende de esto |
+| **Librería de PDF para el troquel** (dep fuera de la lista del Art. I) | El troquel es un PDF inmutable con valor legal (F5) | **RESUELTO — ADR-0027**: `barryvdh/laravel-dompdf` (PHP puro, sin Chromium/Node; el troquel es un documento estructurado simple y el pipeline F5 ya estaba escrito sobre DomPDF). `spatie/laravel-pdf` descartado por exigir Chromium headless en el worker (choca con MVP/infra propia S33) |
