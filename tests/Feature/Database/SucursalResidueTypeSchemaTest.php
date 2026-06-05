@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Database;
 
+use App\Models\GeneratorSucursal;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -286,7 +287,7 @@ class SucursalResidueTypeSchemaTest extends TestCase
         DB::table(self::TABLE)->insert(['sucursal_id' => $sId, 'residue_type_id' => $rtA]);
         DB::table(self::TABLE)->insert(['sucursal_id' => $sId, 'residue_type_id' => $rtB]);
 
-        $sucursal = \App\Models\GeneratorSucursal::withoutGlobalScopes()->find($sId);
+        $sucursal = GeneratorSucursal::withoutGlobalScopes()->find($sId);
 
         $this->assertCount(2, $sucursal->residueTypes, 'residueTypes() debe devolver los tipos esperados de la sucursal');
     }
