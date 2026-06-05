@@ -118,6 +118,36 @@ class RouteProgressTest extends TestCase
     }
 
     #[Test]
+    public function una_parada_con_varios_pickups_cuenta_una_sola_vez(): void
+    {
+        // Regresión: el progreso mide PARADAS resueltas, no pickups crudos. Una parada con
+        // 2 pickups completados (recaptura) cuenta como 1 completada, no 2 (done <= total).
+        [$op, $admin, $plant] = $this->context();
+        $route = Route::factory()->inPlant($plant)->inProgress()->create();
+
+        $suc = $this->sucursal($op);
+        RouteStop::factory()->forRoute($route)->atSucursal($suc)->create(['sequence_order' => 1]);
+
+        Pickup::factory()->forRoute($route)->inSucursal($suc)->completed()->create();
+        Pickup::factory()->forRoute($route)->inSucursal($suc)->completed()->create();
+
+        $this->actingAs($admin, 'sanctum')
+            ->getJson("/api/v1/routes/{$route->uuid}", ['X-Operator-Id' => $op->uuid])
+            ->assertOk()
+            ->assertJsonPath('data.progress.total', 1)
+            ->assertJsonPath('data.progress.completed', 1)
+            ->assertJsonPath('data.progress.done', 1)
+            ->assertJsonPath('data.progress.percent', 100);
+
+        // El listado reporta lo mismo (mismo helper).
+        $this->actingAs($admin, 'sanctum')
+            ->getJson('/api/v1/routes', ['X-Operator-Id' => $op->uuid])
+            ->assertOk()
+            ->assertJsonPath('data.0.progress.completed', 1)
+            ->assertJsonPath('data.0.progress.total', 1);
+    }
+
+    #[Test]
     public function ruta_en_draft_sin_pickups_reporta_progreso_en_cero(): void
     {
         [$op, $admin, $plant] = $this->context();

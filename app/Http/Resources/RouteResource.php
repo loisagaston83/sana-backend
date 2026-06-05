@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Support\RouteProgress;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -32,31 +33,9 @@ class RouteResource extends JsonResource
             'stops_count' => $this->stops_count ?? $this->stops()->count(),
             'from_template' => $this->template_id !== null,
             'published_at' => $this->published_at?->toIso8601String(),
-            // Progreso del chofer para el listado (conteos withCount de RouteService).
-            'progress' => $this->routeProgress(),
-        ];
-    }
-
-    /**
-     * Resumen de progreso: paradas resueltas (completadas + canceladas) sobre el total.
-     * Usa los withCount del service; si no están, cae a 0 sin romper.
-     *
-     * @return array<string, int>
-     */
-    private function routeProgress(): array
-    {
-        $total = (int) ($this->stops_count ?? 0);
-        $completed = (int) ($this->completed_pickups_count ?? 0);
-        $cancelled = (int) ($this->cancelled_pickups_count ?? 0);
-        $done = $completed + $cancelled;
-
-        return [
-            'total' => $total,
-            'completed' => $completed,
-            'cancelled' => $cancelled,
-            'done' => $done,
-            'pending' => max(0, $total - $done),
-            'percent' => $total > 0 ? (int) round(min($done, $total) / $total * 100) : 0,
+            // Progreso por PARADAS resueltas (no pickups crudos). Requiere stops+pickups
+            // cargados (RouteService::listForActiveOperator los eager-loadea).
+            'progress' => RouteProgress::for($this->resource),
         ];
     }
 }
