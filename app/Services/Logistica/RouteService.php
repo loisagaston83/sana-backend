@@ -5,6 +5,7 @@ namespace App\Services\Logistica;
 use App\Exceptions\Logistica\RouteTransitionException;
 use App\Models\Driver;
 use App\Models\GeneratorSucursal;
+use App\Models\Pickup;
 use App\Models\Plant;
 use App\Models\Route;
 use App\Models\RouteStop;
@@ -35,7 +36,14 @@ class RouteService
             ->when($status !== null, fn ($q) => $q->where('status', $status))
             // driver.user: el email del chofer se muestra en el listado (RouteResource).
             ->with(['plant', 'driver.user', 'vehicle'])
-            ->withCount('stops')
+            // Conteos para el progreso del listado: paradas planificadas + pickups
+            // resueltos (completados / cancelados). El global scope de operador aplica
+            // también a las subqueries de pickups (aislamiento multi-tenant).
+            ->withCount([
+                'stops',
+                'pickups as completed_pickups_count' => fn ($q) => $q->where('status', Pickup::STATUS_COMPLETED),
+                'pickups as cancelled_pickups_count' => fn ($q) => $q->where('status', Pickup::STATUS_CANCELLED),
+            ])
             ->orderByDesc('scheduled_at')
             ->get();
     }
@@ -43,7 +51,8 @@ class RouteService
     public function findForActiveOperator(string $uuid): Route
     {
         return Route::where('uuid', $uuid)
-            ->with(['plant', 'driver', 'vehicle', 'stops.sucursal'])
+            // pickups.items: progreso por parada (estado, troquel, peso) que ve el admin.
+            ->with(['plant', 'driver', 'vehicle', 'stops.sucursal', 'pickups.items'])
             ->firstOrFail();
     }
 

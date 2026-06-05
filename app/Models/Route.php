@@ -114,4 +114,13 @@ class Route extends BaseAuditableModel
     {
         return $this->hasMany(RouteStop::class)->orderBy('sequence_order');
     }
+
+    /**
+     * Recolecciones capturadas contra esta ruta (SANA-4). Cada Pickup se asocia a una
+     * parada por `sucursal_id`. Es el insumo del progreso del chofer que ve el admin.
+     */
+    public function pickups(): HasMany
+    {
+        return $this->hasMany(Pickup::class);
+    }
 }
