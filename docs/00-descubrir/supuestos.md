@@ -40,6 +40,7 @@ Afirmaciones que el equipo da por ciertas para avanzar, sin confirmación formal
 | S34 | El Admin asigna chofer y vehículo a la Route manualmente; el sistema no sugiere ni optimiza la asignación en el MVP | P25 (diferida) | Si se espera asignación automática/optimización, sumar motor de sugerencia | Vigente | No |
 | S35 | Las RouteTemplate tienen recurrencia semanal (días fijos de la semana); no se modela quincenal ni mensual en el MVP | P21 (diferida) | Si hay quincenal/mensual, extender el parser de `recurrence` | Vigente | No |
 | S36 | Los tipos de residuo esperados por parada se derivan de los `residue_types` habilitados de la **Sucursal** (decisión P60 / Opción A). SANA-3 valida sólo vehículo↔planta; el pivote `sucursal_residue_type` se modela antes de SANA-4 | Decisión P60 (2026-06-04) | Si el dato real no vive a nivel Sucursal (p. ej. varía por contrato Generador-Operador), revisar el modelo antes de SANA-4 | Confirmado | No |
+| S37 | Una PickupRequest sólo puede editarse o eliminarse mientras está `pending`; una vez `assigned` o `cancelled` es inmutable. "Eliminar" es soft-delete (no cancelación) | Pedido front SolicitudesView (2026-06-05) | Si el negocio quiere editar/borrar en cualquier estado, relajar el guard de transición | Vigente | No |
 
 ## Supuestos críticos vigentes
 

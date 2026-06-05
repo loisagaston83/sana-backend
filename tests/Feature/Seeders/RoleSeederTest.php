@@ -37,7 +37,7 @@ class RoleSeederTest extends TestCase
         'plant.view', 'plant.create', 'plant.update', 'plant.delete',
         'route.view', 'route.create', 'route.update', 'route.publish', 'route.close', 'route.delete',
         'route_template.view', 'route_template.create', 'route_template.update', 'route_template.delete',
-        'pickup_request.view', 'pickup_request.create', 'pickup_request.assign', 'pickup_request.cancel',
+        'pickup_request.view', 'pickup_request.create', 'pickup_request.update', 'pickup_request.delete', 'pickup_request.assign', 'pickup_request.cancel',
         'pickup_correction.create', 'pickup_correction.approve',
     ];
 

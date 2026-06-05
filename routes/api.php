@@ -260,6 +260,12 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'resolve.operator'])->group(fun
     Route::post('pickup-requests', [PickupRequestsController::class, 'store'])
         ->middleware('can:pickup_request.create')
         ->name('pickup-requests.store');
+    Route::match(['put', 'patch'], 'pickup-requests/{uuid}', [PickupRequestsController::class, 'update'])
+        ->middleware('can:pickup_request.update')
+        ->name('pickup-requests.update');
+    Route::delete('pickup-requests/{uuid}', [PickupRequestsController::class, 'destroy'])
+        ->middleware('can:pickup_request.delete')
+        ->name('pickup-requests.destroy');
     Route::post('pickup-requests/{uuid}/assign', [PickupRequestsController::class, 'assign'])
         ->middleware('can:pickup_request.assign')
         ->name('pickup-requests.assign');

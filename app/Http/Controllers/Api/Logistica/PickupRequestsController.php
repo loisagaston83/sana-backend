@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Logistica;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Logistica\AssignPickupRequestRequest;
 use App\Http\Requests\Logistica\StorePickupRequestRequest;
+use App\Http\Requests\Logistica\UpdatePickupRequestRequest;
 use App\Http\Resources\PickupRequestResource;
 use App\Services\Logistica\PickupRequestService;
 use Illuminate\Http\JsonResponse;
@@ -34,6 +35,20 @@ class PickupRequestsController extends Controller
         return PickupRequestResource::make($pickupRequest)
             ->response()
             ->setStatusCode(201);
+    }
+
+    public function update(UpdatePickupRequestRequest $request, string $uuid): PickupRequestResource
+    {
+        return new PickupRequestResource(
+            $this->requests->update($uuid, $request->validated())
+        );
+    }
+
+    public function destroy(string $uuid): JsonResponse
+    {
+        $this->requests->delete($uuid);
+
+        return response()->json(null, 204);
     }
 
     public function assign(AssignPickupRequestRequest $request, string $uuid): PickupRequestResource

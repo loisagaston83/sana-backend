@@ -7,6 +7,7 @@ use App\Models\GeneratorSucursal;
 use App\Models\PickupRequest;
 use App\Models\Route;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Arr;
 
 /**
  * Capa de dominio de las solicitudes de recolección bajo demanda (Logística, US4).
@@ -47,6 +48,43 @@ class PickupRequestService
         ]);
 
         return $this->findForActiveOperator($request->uuid);
+    }
+
+    /**
+     * Edita una solicitud. Sólo en estado pending (S37): una vez asignada o
+     * cancelada es inmutable. Sólo actualiza las claves enviadas.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function update(string $uuid, array $data): PickupRequest
+    {
+        $request = $this->findForActiveOperator($uuid);
+
+        if ($request->status !== PickupRequest::STATUS_PENDING) {
+            throw PickupRequestTransitionException::fromState($request->status);
+        }
+
+        if (array_key_exists('sucursal_uuid', $data)) {
+            $request->sucursal_id = GeneratorSucursal::where('uuid', $data['sucursal_uuid'])->firstOrFail()->id;
+        }
+
+        $request->fill(Arr::only($data, ['urgency', 'preferred_window', 'notes']))->save();
+
+        return $this->findForActiveOperator($uuid);
+    }
+
+    /**
+     * Soft-delete de una solicitud. Sólo en estado pending (S37).
+     */
+    public function delete(string $uuid): void
+    {
+        $request = $this->findForActiveOperator($uuid);
+
+        if ($request->status !== PickupRequest::STATUS_PENDING) {
+            throw PickupRequestTransitionException::fromState($request->status);
+        }
+
+        $request->delete();
     }
 
     public function assign(string $uuid, string $routeUuid): PickupRequest
