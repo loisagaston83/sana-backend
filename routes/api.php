@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\Logistica\PickupRequestsController;
 use App\Http\Controllers\Api\Logistica\RoutesController;
 use App\Http\Controllers\Api\Logistica\RouteStopsController;
 use App\Http\Controllers\Api\Logistica\RouteTemplatesController;
+use App\Http\Controllers\Api\Planta\ReceptionsController;
 use App\Http\Controllers\Api\Plants\PlantsController;
 use App\Http\Controllers\Api\Trazabilidad\ChoferRouteController;
 use App\Http\Controllers\Api\Trazabilidad\PickupAttachmentController;
@@ -211,6 +212,28 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'resolve.operator'])->group(fun
     Route::put('route-templates/{uuid}/stops', [RouteTemplatesController::class, 'updateStops'])
         ->middleware('can:route_template.update')
         ->name('route-templates.stops.update');
+
+    // Operador de planta (SANA-5): recepción y reconciliación de peso de un Pickup
+    // completado. Lectura y apertura gateadas por reception.create; reconciliar (pesar) por
+    // reception.reconcile. El rol Operador tiene ambos permisos (sin segregación, D-SANA5-1);
+    // se usa una sola ability por ruta porque el middleware can: no soporta OR (a,b lo lee
+    // como ability+modelo). Aislamiento por el global scope de BelongsToOperator.
+    // pending-pickups va ANTES de {uuid} para que no lo capture como parámetro.
+    Route::get('receptions', [ReceptionsController::class, 'index'])
+        ->middleware('can:reception.create')
+        ->name('receptions.index');
+    Route::get('receptions/pending-pickups', [ReceptionsController::class, 'pendingPickups'])
+        ->middleware('can:reception.create')
+        ->name('receptions.pending-pickups');
+    Route::get('receptions/{uuid}', [ReceptionsController::class, 'show'])
+        ->middleware('can:reception.create')
+        ->name('receptions.show');
+    Route::post('receptions', [ReceptionsController::class, 'store'])
+        ->middleware('can:reception.create')
+        ->name('receptions.store');
+    Route::patch('receptions/{uuid}/reconcile', [ReceptionsController::class, 'reconcile'])
+        ->middleware('can:reception.reconcile')
+        ->name('receptions.reconcile');
 
     // Solicitudes de recolección bajo demanda (SANA-3, US4).
     Route::get('pickup-requests', [PickupRequestsController::class, 'index'])
