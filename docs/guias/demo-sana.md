@@ -38,8 +38,26 @@ git -C sana-back checkout integration/demo
 git -C sana-front checkout integration/demo && npm install
 ```
 
-**Servidores:** back en `http://sanaback.sana.local` (XAMPP/Apache sirve el working dir),
-front `http://sanafront.sana.local:5173` (`npm run dev`). Hosts `*.sana.local` → 127.0.0.1.
+**Servidores (HTTPS local con mkcert — ADR-0025):** back en `https://sanaback.sana.local`
+(XAMPP/Apache con vhost SSL → `public/`), front `https://sanafront.sana.local:5173`
+(`npm run dev`). Hosts `*.sana.local` → 127.0.0.1. *Servir sobre HTTPS evita la carrera de
+la cookie de sesión cross-subdominio y habilita el service worker de la PWA.*
+
+**Certificados (una sola vez):**
+
+```bash
+# 1) instalar la CA local de mkcert en el sistema/navegador (puede pedir admin)
+mkcert -install
+# 2) generar el cert que cubre ambos subdominios, en sana-front/certs/
+mkdir sana-front/certs && cd sana-front/certs
+mkcert -cert-file sana.local.pem -key-file sana.local-key.pem sanafront.sana.local sanaback.sana.local localhost 127.0.0.1
+```
+
+> El **front** toma `certs/sana.local.pem` solo (Vite lo detecta; si no están, sirve HTTP).
+> El **back** (Apache) apunta a esos mismos archivos en un **vhost :443** (ver más abajo).
+> `.env`: `VITE_API_BASE_URL=https://sanaback.sana.local` (front) y, en el back,
+> `APP_URL`/`APP_FRONTEND_URL` en https, `SANCTUM_STATEFUL_DOMAINS=sanafront.sana.local:5173`,
+> `SESSION_SECURE_COOKIE=true` (ver `.env.example`).
 
 > Las otras ramas (`feature/SANA-4-pwa-recolector`, `feature/SANA-2-sucursales-crud`,
 > `chore/SANA-ui-refresh`) quedan como las ramas de feature/PR; `integration/demo` es
