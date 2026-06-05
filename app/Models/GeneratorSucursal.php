@@ -6,6 +6,7 @@ use App\Models\Concerns\BelongsToOperator;
 use App\Models\Concerns\HasUuid;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -75,5 +76,15 @@ class GeneratorSucursal extends BaseAuditableModel
     public function generator(): BelongsTo
     {
         return $this->belongsTo(Generator::class);
+    }
+
+    /**
+     * Tipos de residuo ESPERADOS en esta sucursal (P60 → S36). Pivote puro
+     * sucursal_residue_type (PK compuesta, sin status/timestamps): belongsToMany
+     * simple. Fuente de `expected_residue_types` en F1 (GET /me/route-today).
+     */
+    public function residueTypes(): BelongsToMany
+    {
+        return $this->belongsToMany(ResidueType::class, 'sucursal_residue_type', 'sucursal_id', 'residue_type_id');
     }
 }
