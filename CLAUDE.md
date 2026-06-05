@@ -129,22 +129,22 @@ CACHE_STORE=file
 - No reproducir contenido de skills en otros archivos. Si una skill ya cubre un tema, referenciala.
 
 <!-- SPECKIT START -->
-Feature activa: **003-rutas-planificacion** (`feature/SANA-3-rutas-planificacion`)
+Feature activa: **004-pwa-recolector-pickup** (`feature/SANA-4-pwa-recolector`)
 Phase 1 (Design & Contracts) completada.
 
-Decisiones de diseño: ADR-0023 (máquina de estados de Route), ADR-0024 (lock window + materialización
-vía scheduler), `docs/01-disenar/data-model-sana-3.md`. Supuestos S34 (asignación manual) / S35
-(recurrencia semanal).
+Decisiones de diseño: ADR-0006 (PWA offline-first), ADR-0007 (UUIDs cliente), ADR-0025 (acceso móvil
+HTTPS + cookie-based), ADR-0026 (shell mobile-first), flujo `flujos/sana-4-pwa-recolector.md` (F1–F5).
+Gate abierto: ADR de la librería de PDF del troquel (Constitution Art. I).
 
-Artefactos de diseño en `.specify/specs/003-rutas-planificacion/`:
-- `plan.md` — plan técnico, Constitution Check, estructura (dominio `App\Services\Logistica`)
+Artefactos de diseño en `.specify/specs/004-pwa-recolector-pickup/`:
+- `plan.md` — plan técnico, Constitution Check, estructura (dominio `App\Services\Trazabilidad` + PWA front)
 - `research.md` — decisiones consolidadas (§A–§I)
-- `data-model.md` — route_templates, route_template_stops, routes, route_stops, pickup_requests
-- `contracts/` — routes, route-templates, pickup-requests
-- `quickstart.md` — flujo de validación end-to-end + comandos del scheduler
+- `data-model.md` — familia Pickup (pickups, pickup_items, pickup_attachments, pickup_corrections, pickup_tags, pickup_code_sequences) con UUID de cliente
+- `contracts/` — chofer-ruta (F1), pickups-sync, correcciones
+- `quickstart.md` — setup back+front (PWA/HTTPS) + flujo de validación
 
-Próximo paso: Phase 2 → `/speckit-tasks` para generar `tasks.md`.
+Próximo paso: Phase 2 → `/speckit-tasks`.
 
-Feature previa: **001-auth-multi-tenant** (`feature/SANA-1-auth-multi-tenant`) — artefactos en
-`.specify/specs/001-auth-multi-tenant/`.
+Features previas: SANA-1 (`001-auth-multi-tenant`), SANA-3 (`003-rutas-planificacion`) — artefactos en
+sus carpetas de `.specify/specs/`.
 <!-- SPECKIT END -->
