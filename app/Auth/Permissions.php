@@ -60,6 +60,14 @@ final class Permissions
     const PICKUP_REQUEST_ASSIGN = 'pickup_request.assign';
     const PICKUP_REQUEST_CANCEL = 'pickup_request.cancel';
 
+    // Trazabilidad — PickupCorrections (SANA-4). Acción del Administrativo: la
+    // corrección de un Pickup inmutable la registra un Administrativo y la aprueba
+    // OTRO distinto del que la registró (segregación de funciones, flujo F4). Ambos
+    // permisos viven en el rol Administrativo; la regla "aprobador ≠ solicitante" es
+    // de negocio (en el service), no se modela separando permisos.
+    const PICKUP_CORRECTION_CREATE  = 'pickup_correction.create';
+    const PICKUP_CORRECTION_APPROVE = 'pickup_correction.approve';
+
     // Operador de planta (SANA-5 prep)
     const RECEPTION_CREATE    = 'reception.create';
     const RECEPTION_RECONCILE = 'reception.reconcile';

@@ -32,7 +32,7 @@ class RoleSeeder extends Seeder
             // Los route.* se listan explícitos para NO incluir route.view_own (que es del
             // Recolector): el prefijo 'route.' lo capturaría.
             'Administrativo' => array_merge(
-                $this->permissionsByPrefix(['user.', 'generator.', 'vehicle.', 'driver.', 'plant.', 'route_template.', 'pickup_request.']),
+                $this->permissionsByPrefix(['user.', 'generator.', 'vehicle.', 'driver.', 'plant.', 'route_template.', 'pickup_request.', 'pickup_correction.']),
                 [
                     Permissions::ROUTE_VIEW,
                     Permissions::ROUTE_CREATE,

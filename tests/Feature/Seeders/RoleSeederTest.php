@@ -28,7 +28,7 @@ class RoleSeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** Permisos esperados de Administrativo (prefijos user/generator/vehicle/driver/plant/route_template/pickup_request + route.* explícitos, SANA-3). */
+    /** Permisos esperados de Administrativo (prefijos user/generator/vehicle/driver/plant/route_template/pickup_request/pickup_correction + route.* explícitos, SANA-3/4). */
     private const ADMINISTRATIVO_PERMISSIONS = [
         'user.view', 'user.create', 'user.update', 'user.suspend',
         'generator.view', 'generator.create', 'generator.update', 'generator.delete', 'generator.activate',
@@ -38,6 +38,7 @@ class RoleSeederTest extends TestCase
         'route.view', 'route.create', 'route.update', 'route.publish', 'route.close', 'route.delete',
         'route_template.view', 'route_template.create', 'route_template.update', 'route_template.delete',
         'pickup_request.view', 'pickup_request.create', 'pickup_request.assign', 'pickup_request.cancel',
+        'pickup_correction.create', 'pickup_correction.approve',
     ];
 
     private const BUSINESS_ROLES = ['Administrativo', 'Recolector', 'Operador', 'Gerencia', 'Generador'];
