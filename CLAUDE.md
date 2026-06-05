@@ -142,8 +142,9 @@ Artefactos de diseño en `.specify/specs/004-pwa-recolector-pickup/`:
 - `data-model.md` — familia Pickup (pickups, pickup_items, pickup_attachments, pickup_corrections, pickup_tags, pickup_code_sequences) con UUID de cliente
 - `contracts/` — chofer-ruta (F1), pickups-sync, correcciones
 - `quickstart.md` — setup back+front (PWA/HTTPS) + flujo de validación
+- `tasks.md` — 57 tareas (T001-T057) por user story, back-first; MVP = US1 (ruta del día) + US2 (troquel)
 
-Próximo paso: Phase 2 → `/speckit-tasks`.
+Próximo paso: implementación back-first (Phase 2 Foundational → US1 F1 → US2 troquel).
 
 Features previas: SANA-1 (`001-auth-multi-tenant`), SANA-3 (`003-rutas-planificacion`) — artefactos en
 sus carpetas de `.specify/specs/`.
