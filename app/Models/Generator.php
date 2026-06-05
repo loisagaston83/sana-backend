@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\BelongsToOperator;
 use App\Models\Concerns\HasUuid;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -54,4 +55,10 @@ class Generator extends BaseAuditableModel
         'caa_expires_at' => 'date',
         'status_changed_at' => 'datetime',
     ];
+
+    /** Usuarios de portal (rol Generador) que representan a este generador (SANA-9). */
+    public function portalUsers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'generator_user')->withTimestamps();
+    }
 }

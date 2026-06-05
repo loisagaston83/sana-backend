@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\Logistica\RouteStopsController;
 use App\Http\Controllers\Api\Logistica\RouteTemplatesController;
 use App\Http\Controllers\Api\Planta\ReceptionsController;
 use App\Http\Controllers\Api\Plants\PlantsController;
+use App\Http\Controllers\Api\Portal\PortalController;
 use App\Http\Controllers\Api\Trazabilidad\ChoferRouteController;
 use App\Http\Controllers\Api\Trazabilidad\PickupAttachmentController;
 use App\Http\Controllers\Api\Trazabilidad\PickupCorrectionController;
@@ -219,6 +220,16 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'resolve.operator'])->group(fun
     Route::put('route-templates/{uuid}/stops', [RouteTemplatesController::class, 'updateStops'])
         ->middleware('can:route_template.update')
         ->name('route-templates.stops.update');
+
+    // Portal del Generador (SANA-9): el cliente ve y descarga SUS troqueles. authZ por
+    // can:troquel.view; el scoping al generador del usuario lo hace el PortalService.
+    // 'download' va ANTES de nada ambiguo; el {uuid} es del pickup.
+    Route::get('/portal/troqueles', [PortalController::class, 'troqueles'])
+        ->middleware('can:troquel.view')
+        ->name('portal.troqueles');
+    Route::get('/portal/troqueles/{uuid}/download', [PortalController::class, 'download'])
+        ->middleware('can:troquel.view')
+        ->name('portal.troqueles.download');
 
     // Operador de planta (SANA-5): recepción y reconciliación de peso de un Pickup
     // completado. Lectura y apertura gateadas por reception.create; reconciliar (pesar) por

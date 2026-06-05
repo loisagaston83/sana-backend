@@ -152,6 +152,16 @@ class User extends Authenticatable implements Auditable
     }
 
     /**
+     * Generadores que este usuario representa en el portal (SANA-9). Vacío salvo para
+     * usuarios con rol Generador. El global scope de Generator aísla por operador activo,
+     * así que en request context devuelve solo los generadores del operador en curso.
+     */
+    public function generators(): BelongsToMany
+    {
+        return $this->belongsToMany(Generator::class, 'generator_user')->withTimestamps();
+    }
+
+    /**
      * Tokens de activación de cuenta (1:N, data-model NC-7). Single-use y
      * renovables: el user acumula tokens históricos (el actual + los invalidados).
      */
