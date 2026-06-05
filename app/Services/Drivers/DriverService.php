@@ -23,7 +23,7 @@ class DriverService
      */
     public function listForActiveOperator(): Collection
     {
-        return Driver::orderBy('last_name')->get();
+        return Driver::with('user')->orderBy('last_name')->get();
     }
 
     /**

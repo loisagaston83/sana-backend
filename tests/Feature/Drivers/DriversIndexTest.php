@@ -24,9 +24,10 @@ use Tests\TestCase;
  * listan, sin filtro de status.
  *
  * Cada item usa DriverResource liviano y plano: exactamente { uuid, first_name,
- * last_name, dni, license_class, license_expires_at, status }. Sin license_number/
- * phone/hazardous/weekly_days_off/notes ni el user (van al detalle), sin paginacion.
- * Orden por last_name asc.
+ * last_name, dni, email, license_class, license_expires_at, status }. `email` es el de
+ * la persona vinculada (User), para el selector de chofer en el alta de rutas. Sin
+ * license_number/phone/hazardous/weekly_days_off/notes ni el resto del user (van al
+ * detalle), sin paginacion. Orden por last_name asc.
  *
  * Los drivers se crean con DriverFactory + override operator_id: la factory fabrica
  * un user inline distinto por llamada, asi que el unique (operator_id, user_id) se
@@ -99,12 +100,13 @@ class DriversIndexTest extends TestCase
 
         $response->assertOk()
             ->assertJsonCount(3, 'data')
-            ->assertJsonStructure(['data' => [['uuid', 'first_name', 'last_name', 'dni', 'license_class', 'license_expires_at', 'status']]]);
+            ->assertJsonStructure(['data' => [['uuid', 'first_name', 'last_name', 'dni', 'email', 'license_class', 'license_expires_at', 'status']]]);
 
-        // Resource plano: exactamente 7 claves, sin license_number/phone/user/etc.
+        // Resource plano: exactamente 8 claves (incluye email de la persona vinculada),
+        // sin license_number/phone/resto del user/etc.
         $item = $response->json('data.0');
         $this->assertEqualsCanonicalizing(
-            ['uuid', 'first_name', 'last_name', 'dni', 'license_class', 'license_expires_at', 'status'],
+            ['uuid', 'first_name', 'last_name', 'dni', 'email', 'license_class', 'license_expires_at', 'status'],
             array_keys($item)
         );
     }
