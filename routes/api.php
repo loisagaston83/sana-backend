@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\Trazabilidad\ChoferRouteController;
 use App\Http\Controllers\Api\Trazabilidad\PickupAttachmentController;
 use App\Http\Controllers\Api\Trazabilidad\PickupCorrectionController;
 use App\Http\Controllers\Api\Trazabilidad\PickupSyncController;
+use App\Http\Controllers\Api\Trazabilidad\TroquelController;
 use App\Http\Controllers\Api\Users\UsersController;
 use App\Http\Controllers\Api\Vehicles\VehiclesController;
 use Illuminate\Support\Facades\Route;
@@ -66,6 +67,12 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'resolve.operator'])->group(fun
     Route::post('/pickups/{uuid}/cancel', [PickupSyncController::class, 'cancel'])
         ->middleware('can:pickup.complete')
         ->name('pickups.cancel');
+
+    // Administrativo (SANA-4, F5): descarga del PDF del troquel de un Pickup. Lectura
+    // gateada por route.view (quien ve la ruta ve sus troqueles); streamea desde storage.
+    Route::get('/pickups/{uuid}/troquel', [TroquelController::class, 'download'])
+        ->middleware('can:route.view')
+        ->name('pickups.troquel.download');
 
     // Administrativo (SANA-4, F4): correcciones post-firma con segregación de funciones.
     Route::post('/pickups/{uuid}/corrections', [PickupCorrectionController::class, 'store'])

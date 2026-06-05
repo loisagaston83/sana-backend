@@ -83,6 +83,8 @@ class RouteDetailResource extends JsonResource
                         'cancellation_reason' => $pickup->cancellation_reason,
                         'bag_count' => (int) $pickup->items->sum('bag_count'),
                         'declared_weight_kg' => (float) $pickup->items->sum('declared_weight_kg'),
+                        // ¿ya se emitió el PDF del troquel? (el job F5 lo setea asíncrono)
+                        'troquel_available' => $pickup->troquel_pdf_url !== null,
                     ] : null,
                 ];
             })->all(),
