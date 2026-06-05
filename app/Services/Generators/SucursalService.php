@@ -7,10 +7,10 @@ use App\Models\GeneratorSucursal;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
- * Capa de dominio de las Sucursales (parte del agregado Generator). Lectura: listado
- * anidado bajo un generador del operador activo y detalle por uuid. El scoping por
- * operador lo provee el global scope de BelongsToOperator (operador bindeado por
- * resolve.operator); no se filtra a mano ni se recibe el operador por parámetro.
+ * Capa de dominio de las Sucursales (parte del agregado Generator). CRUD bajo un
+ * generador del operador activo. El scoping por operador lo provee el global scope de
+ * BelongsToOperator (operador bindeado por resolve.operator); el operator_id de la
+ * sucursal se HEREDA del generador padre (tenantParentRelation, ADR-0016).
  */
 class SucursalService
 {
@@ -40,5 +40,43 @@ class SucursalService
             ->with('generator')
             ->withCount('responsibles')
             ->firstOrFail();
+    }
+
+    /**
+     * Crea una sucursal bajo un generador del operador ACTIVO. Resolver el generador
+     * por uuid (global scope) → 404 si es de otro operador. operator_id NO se pasa: lo
+     * hereda del generador (tenantParentRelation, ADR-0016).
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function createForGenerator(string $generatorUuid, array $data): GeneratorSucursal
+    {
+        $generator = Generator::where('uuid', $generatorUuid)->firstOrFail();
+        $data['generator_id'] = $generator->id;
+
+        $sucursal = GeneratorSucursal::create($data);
+
+        return $this->findForActiveOperator($sucursal->uuid);
+    }
+
+    /**
+     * Actualiza una sucursal del operador ACTIVO (resuelta + scopeada por uuid).
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function update(string $uuid, array $data): GeneratorSucursal
+    {
+        $sucursal = GeneratorSucursal::where('uuid', $uuid)->firstOrFail();
+        $sucursal->update($data);
+
+        return $this->findForActiveOperator($uuid);
+    }
+
+    /**
+     * Baja lógica de una sucursal del operador ACTIVO (SoftDeletes, REGLA-031).
+     */
+    public function delete(string $uuid): void
+    {
+        GeneratorSucursal::where('uuid', $uuid)->firstOrFail()->delete();
     }
 }
