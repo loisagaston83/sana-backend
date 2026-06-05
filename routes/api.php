@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\Logistica\RouteStopsController;
 use App\Http\Controllers\Api\Logistica\RouteTemplatesController;
 use App\Http\Controllers\Api\Plants\PlantsController;
 use App\Http\Controllers\Api\Trazabilidad\ChoferRouteController;
+use App\Http\Controllers\Api\Trazabilidad\PickupSyncController;
 use App\Http\Controllers\Api\Users\UsersController;
 use App\Http\Controllers\Api\Vehicles\VehiclesController;
 use Illuminate\Support\Facades\Route;
@@ -46,6 +47,11 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'resolve.operator'])->group(fun
     Route::get('/me/route-today', [ChoferRouteController::class, 'routeToday'])
         ->middleware('can:route.view_own')
         ->name('me.route-today');
+
+    // Recolector (SANA-4, F2): sync idempotente de un pickup completado offline.
+    Route::post('/pickups', [PickupSyncController::class, 'store'])
+        ->middleware('can:pickup.complete')
+        ->name('pickups.store');
 
     // Usuarios del operador activo (U-1a). authZ por permiso via can: (Gate::authorize
     // -> honra Gate::before del super-admin, ADR-0020/0015), no via permission: de Spatie.
