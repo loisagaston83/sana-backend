@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\Logistica\RouteTemplatesController;
 use App\Http\Controllers\Api\Plants\PlantsController;
 use App\Http\Controllers\Api\Trazabilidad\ChoferRouteController;
 use App\Http\Controllers\Api\Trazabilidad\PickupAttachmentController;
+use App\Http\Controllers\Api\Trazabilidad\PickupCorrectionController;
 use App\Http\Controllers\Api\Trazabilidad\PickupSyncController;
 use App\Http\Controllers\Api\Users\UsersController;
 use App\Http\Controllers\Api\Vehicles\VehiclesController;
@@ -63,6 +64,14 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'resolve.operator'])->group(fun
     Route::post('/pickups/{uuid}/cancel', [PickupSyncController::class, 'cancel'])
         ->middleware('can:pickup.complete')
         ->name('pickups.cancel');
+
+    // Administrativo (SANA-4, F4): correcciones post-firma con segregación de funciones.
+    Route::post('/pickups/{uuid}/corrections', [PickupCorrectionController::class, 'store'])
+        ->middleware('can:pickup_correction.create')
+        ->name('pickups.corrections.store');
+    Route::post('/pickup-corrections/{uuid}/approve', [PickupCorrectionController::class, 'decide'])
+        ->middleware('can:pickup_correction.approve')
+        ->name('pickup-corrections.approve');
 
     // Usuarios del operador activo (U-1a). authZ por permiso via can: (Gate::authorize
     // -> honra Gate::before del super-admin, ADR-0020/0015), no via permission: de Spatie.

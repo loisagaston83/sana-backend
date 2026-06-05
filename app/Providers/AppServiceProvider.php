@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Services\Trazabilidad\CorrectionPdfRenderer;
+use App\Services\Trazabilidad\DomPdfCorrectionPdfRenderer;
 use App\Services\Trazabilidad\DomPdfTroquelRenderer;
 use App\Services\Trazabilidad\TroquelRenderer;
 use Illuminate\Contracts\Auth\Access\Authorizable;
@@ -16,9 +18,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        // Troquel PDF (ADR-0027): la impl de producción usa DomPDF. Los tests
-        // bindean un fake, así no dependen del binario de PDF.
+        // PDF del troquel y de la corrección (ADR-0027): la impl de producción usa
+        // DomPDF. Los tests bindean un fake, así no dependen del binario de PDF.
         $this->app->bind(TroquelRenderer::class, DomPdfTroquelRenderer::class);
+        $this->app->bind(CorrectionPdfRenderer::class, DomPdfCorrectionPdfRenderer::class);
     }
 
     /**
