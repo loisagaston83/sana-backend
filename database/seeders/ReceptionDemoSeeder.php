@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Models\GeneratorSucursal;
 use App\Models\Operator;
 use App\Models\Pickup;
-use App\Models\Plant;
 use App\Models\Reception;
 use App\Models\ResidueType;
 use App\Models\Route;
@@ -44,7 +43,6 @@ class ReceptionDemoSeeder extends Seeder
             $sucursales = GeneratorSucursal::withoutGlobalScopes()
                 ->where('operator_id', $opA->id)->orderBy('id')->take(2)->get();
             $residueType = ResidueType::where('active', true)->firstOrFail();
-            $plant = Plant::withoutGlobalScopes()->where('operator_id', $opA->id)->firstOrFail();
 
             if ($sucursales->count() < 2) {
                 throw new RuntimeException('Se necesitan al menos 2 sucursales en el Operador A.');
@@ -83,7 +81,7 @@ class ReceptionDemoSeeder extends Seeder
                 $reception = Reception::create([
                     'operator_id' => $opA->id,
                     'pickup_id' => $first->id,
-                    'plant_id' => $plant->id,
+                    'plant_id' => $route->plant_id, // planta destino de la ruta (como el endpoint)
                     'declared_weight_kg' => $declared,
                     'pickup_tag_code' => 'OP-A-DEMO-0001',
                 ]);

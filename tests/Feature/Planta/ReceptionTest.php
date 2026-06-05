@@ -73,7 +73,6 @@ class ReceptionTest extends TestCase
     {
         $response = $this->actingAs($user, 'sanctum')->postJson('/api/v1/receptions', [
             'pickup_uuid' => $pickup->uuid,
-            'plant_uuid' => $plant->uuid,
             'pickup_tag_code' => 'TRQ-260605-0001',
         ], $this->header($op));
 
@@ -88,7 +87,6 @@ class ReceptionTest extends TestCase
 
         $this->actingAs($user, 'sanctum')->postJson('/api/v1/receptions', [
             'pickup_uuid' => $pickup->uuid,
-            'plant_uuid' => $plant->uuid,
             'pickup_tag_code' => 'TRQ-260605-0001',
         ], $this->header($op))
             ->assertCreated()
@@ -116,7 +114,6 @@ class ReceptionTest extends TestCase
 
         $this->actingAs($user, 'sanctum')->postJson('/api/v1/receptions', [
             'pickup_uuid' => $pickup->uuid,
-            'plant_uuid' => $plant->uuid,
             'pickup_tag_code' => 'TRQ-1',
         ], $this->header($op))
             ->assertStatus(422)
@@ -132,7 +129,6 @@ class ReceptionTest extends TestCase
         $first = $this->open($op, $user, $pickup, $plant);
         $this->actingAs($user, 'sanctum')->postJson('/api/v1/receptions', [
             'pickup_uuid' => $pickup->uuid,
-            'plant_uuid' => $plant->uuid,
             'pickup_tag_code' => 'TRQ-260605-0001',
         ], $this->header($op))
             ->assertOk()
@@ -232,7 +228,6 @@ class ReceptionTest extends TestCase
         // El pickup de B no existe en el scope de A → la validación del request lo rechaza.
         $this->actingAs($user, 'sanctum')->postJson('/api/v1/receptions', [
             'pickup_uuid' => $pickupB->uuid,
-            'plant_uuid' => $plant->uuid,
             'pickup_tag_code' => 'TRQ-1',
         ], $this->header($op))->assertStatus(422);
     }
@@ -245,7 +240,6 @@ class ReceptionTest extends TestCase
 
         $this->actingAs($user, 'sanctum')->postJson('/api/v1/receptions', [
             'pickup_uuid' => $pickup->uuid,
-            'plant_uuid' => $plant->uuid,
             'pickup_tag_code' => 'TRQ-1',
         ], $this->header($op))->assertStatus(403);
     }

@@ -4,7 +4,6 @@ namespace App\Services\Planta;
 
 use App\Exceptions\Planta\ReceptionException;
 use App\Models\Pickup;
-use App\Models\Plant;
 use App\Models\Reception;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
@@ -35,7 +34,7 @@ class ReceptionService
      */
     public function open(array $data): array
     {
-        $pickup = Pickup::where('uuid', $data['pickup_uuid'])->with('items')->firstOrFail();
+        $pickup = Pickup::where('uuid', $data['pickup_uuid'])->with(['items', 'route'])->firstOrFail();
 
         if (! $pickup->isCompleted()) {
             throw ReceptionException::pickupNotCompleted();
@@ -46,11 +45,10 @@ class ReceptionService
             return [$existing, false];
         }
 
-        $plant = Plant::where('uuid', $data['plant_uuid'])->firstOrFail();
-
         $reception = Reception::create([
             'pickup_id' => $pickup->id,
-            'plant_id' => $plant->id,
+            // La planta destino sale de la ruta del Pickup (el Operador no elige planta).
+            'plant_id' => $pickup->route->plant_id,
             'declared_weight_kg' => (float) $pickup->items->sum('declared_weight_kg'),
             'pickup_tag_code' => $data['pickup_tag_code'],
         ]);
