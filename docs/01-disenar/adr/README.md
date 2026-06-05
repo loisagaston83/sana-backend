@@ -28,6 +28,8 @@
 | ADR-0022 | API Resources como convención de salida JSON | Aceptada |
 | ADR-0023 | Máquina de estados de Route — transiciones por métodos de dominio | Propuesta |
 | ADR-0024 | Lock window de 24h y materialización de RouteTemplate vía scheduler | Propuesta |
+| ADR-0025 | Acceso móvil de la PWA del Recolector — HTTPS + dominio compartido, sin auth por token | Propuesta |
+| ADR-0026 | Layout mobile-first dedicado para el Recolector, separado del AppShell | Propuesta |
 
 ## Reglas
 
