@@ -20,17 +20,23 @@ php artisan db:seed --class=RecolectorDemoSeeder --force   # ruta publicada de H
 php artisan permission:cache-reset
 ```
 
-**Servidores:** back en `http://sanaback.sana.local` (Herd/Valet), front
-`http://sanafront.sana.local:5173` (`npm run dev`). Hosts `*.sana.local` → 127.0.0.1.
+**Rama de la demo (una sola, todo integrado):** `integration/demo` en **ambos repos**.
+Junta SANA-3 (rutas) + SANA-2 (sucursales ABM) + SANA-4 (PWA del Chofer + troquel) + el
+refresh estético (azul + sweetalert2). Desde acá se demuestra todo sin cambiar de rama.
 
-> **Qué rama muestra qué** (todavía no hay una rama integrada con TODO):
-> - **`chore/SANA-ui-refresh`** (off SANA-2-crud): back-office completo **con la estética
->   nueva (azul) + sweetalert2 + ABM de Sucursales + creación de rutas con paradas**. Es la
->   mejor rama para la parte del **Administrativo**.
-> - **`feature/SANA-4-pwa-recolector`**: el **flujo del Chofer (PWA) + troquel** y el
->   `RecolectorDemoSeeder`. Es la rama para la parte del **Chofer**.
-> - Para una demo continua sin cambiar de rama conviene una **rama de integración**
->   (SANA-2-crud + SANA-4 + refresh). Si la querés, se arma.
+```bash
+# back
+git -C sana-back checkout integration/demo
+# front
+git -C sana-front checkout integration/demo && npm install
+```
+
+**Servidores:** back en `http://sanaback.sana.local` (XAMPP/Apache sirve el working dir),
+front `http://sanafront.sana.local:5173` (`npm run dev`). Hosts `*.sana.local` → 127.0.0.1.
+
+> Las otras ramas (`feature/SANA-4-pwa-recolector`, `feature/SANA-2-sucursales-crud`,
+> `chore/SANA-ui-refresh`) quedan como las ramas de feature/PR; `integration/demo` es
+> descartable, solo para la demo.
 
 **Tip:** el Chofer es una PWA mobile — mostralo con el navegador en **modo dispositivo
 (~390px)**.
