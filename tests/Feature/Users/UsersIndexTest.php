@@ -79,11 +79,12 @@ class UsersIndexTest extends TestCase
 
         $response->assertOk()
             ->assertJsonCount(3, 'data')
-            ->assertJsonStructure(['data' => [['uuid', 'name', 'email', 'status']]]);
+            ->assertJsonStructure(['data' => [['uuid', 'name', 'email', 'status', 'role']]]);
 
-        // El Resource es liviano: exactamente 4 claves, sin 'operators' inline.
+        // El Resource es liviano: exactamente 5 claves (uuid/name/email/status/role),
+        // sin 'operators' inline. El rol es el del operador activo (ADR-0028).
         $item = $response->json('data.0');
-        $this->assertEqualsCanonicalizing(['uuid', 'name', 'email', 'status'], array_keys($item));
+        $this->assertEqualsCanonicalizing(['uuid', 'name', 'email', 'status', 'role'], array_keys($item));
 
         $uuids = collect($response->json('data'))->pluck('uuid');
         $this->assertTrue($uuids->contains($admin->uuid));

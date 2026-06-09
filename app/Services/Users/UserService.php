@@ -25,7 +25,9 @@ class UserService
      */
     public function listActiveMembers(Operator $operator): Collection
     {
-        return $operator->users()->get();
+        // Eager-load de roles para exponer el rol por operador en el Resource sin N+1.
+        // El team context (resolve.operator) scopea la relación al operador activo.
+        return $operator->users()->with('roles')->get();
     }
 
     /**
