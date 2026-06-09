@@ -89,6 +89,12 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'resolve.operator'])->group(fun
         ->middleware('can:user.view')
         ->name('users.index');
 
+    // Alta de usuario en el operador activo (F2 / ADR-0028). authZ por can:user.create;
+    // rol del whitelist + activación en el UserService.
+    Route::post('users', [UsersController::class, 'store'])
+        ->middleware('can:user.create')
+        ->name('users.store');
+
     // Asignación de rol operativo a un miembro del operador (ADR-0028). authZ por
     // can:role.assign; lista blanca + segregación de funciones en el UserService.
     Route::patch('users/{uuid}/role', [UsersController::class, 'assignRole'])

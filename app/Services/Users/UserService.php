@@ -6,7 +6,10 @@ use App\Auth\Roles;
 use App\Exceptions\RoleAssignmentException;
 use App\Models\Operator;
 use App\Models\User;
+use App\Services\Auth\ActivationService;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Spatie\Permission\PermissionRegistrar;
 
 /**
@@ -15,6 +18,10 @@ use Spatie\Permission\PermissionRegistrar;
  */
 class UserService
 {
+    public function __construct(
+        private readonly ActivationService $activation,
+    ) {}
+
     /**
      * Miembros con membresia ACTIVA del operador dado. El scoping (operator_id del
      * operador activo + status='active') lo provee la relacion Operator::users()
@@ -59,5 +66,37 @@ class UserService
         $target->syncRoles([$role]);
 
         return $target;
+    }
+
+    /**
+     * Alta de un usuario en el operador (F2 / ADR-0028). El usuario nace
+     * `pending_activation` con password aleatoria (nunca se muestra; el cast 'hashed' la
+     * hashea), se le crea membresía activa en el operador, se le asigna el rol OPERATIVO
+     * (lista blanca) en el team del operador y se le envía el email de activación
+     * (ActivationService::generate). Atómico: si algo falla, no queda usuario a medias.
+     */
+    public function createInOperator(Operator $operator, string $name, string $email, string $role): User
+    {
+        if (! in_array($role, Roles::ASSIGNABLE_BY_ADMIN, true)) {
+            throw RoleAssignmentException::notAssignable($role);
+        }
+
+        $user = DB::transaction(function () use ($operator, $name, $email, $role) {
+            $user = new User(['name' => $name, 'email' => $email, 'password' => Str::random(40)]);
+            $user->status = 'pending_activation'; // no es fillable: se setea como propiedad
+            $user->save();
+
+            $user->operators()->attach($operator->id, ['joined_at' => now(), 'status' => 'active']);
+
+            app(PermissionRegistrar::class)->setPermissionsTeamId($operator->id);
+            $user->assignRole($role);
+
+            return $user;
+        });
+
+        // Token + email de activación (fuera de la transacción: el envío no debe abortar el alta).
+        $this->activation->generate($user);
+
+        return $user;
     }
 }
