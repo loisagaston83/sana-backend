@@ -31,6 +31,7 @@
 | ADR-0025 | Acceso móvil de la PWA del Recolector — HTTPS + dominio compartido, sin auth por token | Propuesta |
 | ADR-0026 | Layout mobile-first dedicado para el Recolector, separado del AppShell | Propuesta |
 | ADR-0027 | Librería de generación de PDF del troquel — barryvdh/laravel-dompdf | Propuesta |
+| ADR-0028 | Asignación de roles a usuarios por el Administrativo (scope operador) | Propuesta |
 
 ## Reglas
 

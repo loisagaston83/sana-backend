@@ -28,9 +28,10 @@ class RoleSeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** Permisos esperados de Administrativo (prefijos user/generator/vehicle/driver/plant/route_template/pickup_request/pickup_correction + route.* explícitos, SANA-3/4). */
+    /** Permisos esperados de Administrativo (prefijos user/generator/vehicle/driver/plant/route_template/pickup_request/pickup_correction + route.* explícitos, SANA-3/4 + role.assign, ADR-0028). */
     private const ADMINISTRATIVO_PERMISSIONS = [
         'user.view', 'user.create', 'user.update', 'user.suspend',
+        'role.assign',
         'generator.view', 'generator.create', 'generator.update', 'generator.delete', 'generator.activate',
         'vehicle.view', 'vehicle.create', 'vehicle.update', 'vehicle.delete',
         'driver.view', 'driver.create', 'driver.update', 'driver.delete',
