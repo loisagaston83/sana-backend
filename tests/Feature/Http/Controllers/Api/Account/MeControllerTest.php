@@ -10,8 +10,8 @@ use Tests\TestCase;
 
 class MeControllerTest extends TestCase
 {
-    use RefreshDatabase;
     use InteractsWithOperators;
+    use RefreshDatabase;
 
     #[Test]
     public function usuario_autenticado_recibe_sus_datos_y_operadores(): void
@@ -23,9 +23,12 @@ class MeControllerTest extends TestCase
         $this->actingAs($user, 'sanctum')->getJson('/api/v1/me')
             ->assertStatus(200)
             ->assertJsonPath('data.id', $user->id)
+            // uuid: identificador externo del usuario, mismo que devuelve POST /login.
+            // Cierra D4 (el front ya no preserva el uuid del login a mano en hydrate).
+            ->assertJsonPath('data.uuid', $user->uuid)
             ->assertJsonPath('data.email', 'g@sana.local')
             ->assertJsonCount(2, 'data.operators')
-            ->assertJsonStructure(['data' => ['id', 'name', 'email', 'operators' => [['id', 'uuid', 'name']]]]);
+            ->assertJsonStructure(['data' => ['id', 'uuid', 'name', 'email', 'operators' => [['id', 'uuid', 'name']]]]);
     }
 
     #[Test]
