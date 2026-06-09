@@ -10,8 +10,8 @@ use Tests\TestCase;
 
 class MeControllerTest extends TestCase
 {
-    use RefreshDatabase;
     use InteractsWithOperators;
+    use RefreshDatabase;
 
     #[Test]
     public function usuario_autenticado_recibe_sus_datos_y_operadores(): void
