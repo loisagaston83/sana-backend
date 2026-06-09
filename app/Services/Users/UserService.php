@@ -2,9 +2,12 @@
 
 namespace App\Services\Users;
 
+use App\Auth\Roles;
+use App\Exceptions\RoleAssignmentException;
 use App\Models\Operator;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
+use Spatie\Permission\PermissionRegistrar;
 
 /**
  * Capa de dominio del vertical Users. Encapsula las queries; el controller queda
@@ -23,5 +26,36 @@ class UserService
     public function listActiveMembers(Operator $operator): Collection
     {
         return $operator->users()->get();
+    }
+
+    /**
+     * Asigna un rol OPERATIVO a un miembro del operador (ADR-0028). Reglas:
+     *  1. el rol debe estar en la lista blanca (Roles::ASSIGNABLE_BY_ADMIN);
+     *  2. el usuario objetivo debe ser miembro activo del operador;
+     *  3. nadie cambia su propio rol;
+     *  4. un rol por operador → syncRoles reemplaza el anterior en el team del operador.
+     *
+     * Se asume que el permiso `role.assign` ya fue verificado por el middleware can:.
+     */
+    public function assignOperationalRole(Operator $operator, string $targetUuid, string $role, User $actor): User
+    {
+        if (! in_array($role, Roles::ASSIGNABLE_BY_ADMIN, true)) {
+            throw RoleAssignmentException::notAssignable($role);
+        }
+
+        $target = $operator->users()->where('uuid', $targetUuid)->first();
+        if ($target === null) {
+            throw RoleAssignmentException::targetNotInOperator();
+        }
+
+        if ($target->id === $actor->id) {
+            throw RoleAssignmentException::selfModification();
+        }
+
+        // Reemplazo dentro del team del operador (un rol por operador).
+        app(PermissionRegistrar::class)->setPermissionsTeamId($operator->id);
+        $target->syncRoles([$role]);
+
+        return $target;
     }
 }

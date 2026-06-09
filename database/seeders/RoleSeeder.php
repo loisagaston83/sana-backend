@@ -34,6 +34,8 @@ class RoleSeeder extends Seeder
             'Administrativo' => array_merge(
                 $this->permissionsByPrefix(['user.', 'generator.', 'vehicle.', 'driver.', 'plant.', 'route_template.', 'pickup_request.', 'pickup_correction.']),
                 [
+                    // Asignación de roles a usuarios del operador (ADR-0028).
+                    Permissions::ROLE_ASSIGN,
                     Permissions::ROUTE_VIEW,
                     Permissions::ROUTE_CREATE,
                     Permissions::ROUTE_UPDATE,

@@ -7,6 +7,7 @@ use App\Exceptions\InvalidActivationTokenException;
 use App\Exceptions\InvalidCredentialsException;
 use App\Exceptions\InvalidPasswordResetException;
 use App\Exceptions\NewPasswordSameAsCurrentException;
+use App\Exceptions\RoleAssignmentException;
 use App\Http\Middleware\ResolveOperator;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -66,4 +67,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'message' => $e->getMessage(),
             'errors' => ['locked_until' => $e->lockedUntil()->format('c')],
         ], 401));
+
+        // Asignación de roles (ADR-0028): el code/status los transporta la propia excepción.
+        $exceptions->render(fn (RoleAssignmentException $e) => response()->json(
+            ['code' => $e->errorCode, 'message' => $e->getMessage()], $e->status
+        ));
     })->create();

@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Api\Users;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Users\AssignRoleRequest;
 use App\Http\Resources\UserManagementResource;
 use App\Models\Operator;
 use App\Services\Users\UserService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /**
@@ -33,5 +35,20 @@ class UsersController extends Controller
         return UserManagementResource::collection(
             $this->users->listActiveMembers($operator)
         );
+    }
+
+    /**
+     * PATCH /api/v1/users/{uuid}/role — asigna un rol operativo a un miembro del operador
+     * activo (ADR-0028). authZ: can:role.assign (ruta). Reglas de segregación en el service.
+     */
+    public function assignRole(AssignRoleRequest $request, string $uuid): JsonResponse
+    {
+        $bound = app(Operator::class);
+        $operator = Operator::findOrFail($bound->id);
+        $role = $request->validated()['role'];
+
+        $target = $this->users->assignOperationalRole($operator, $uuid, $role, $request->user());
+
+        return response()->json(['data' => ['uuid' => $target->uuid, 'role' => $role]], 200);
     }
 }

@@ -13,6 +13,10 @@ final class Permissions
 
     const USER_SUSPEND = 'user.suspend';
 
+    // Authz — asignación de roles a usuarios del operador (ADR-0028). Separado de user.*:
+    // editar datos del usuario != cambiar su autorización. Lo porta el Administrativo.
+    const ROLE_ASSIGN = 'role.assign';
+
     // Generators
     const GENERATOR_VIEW = 'generator.view';
 
