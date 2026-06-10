@@ -106,4 +106,32 @@ class RouteMaterializationServiceTest extends TestCase
         $route = Route::withoutGlobalScope('operator')->with('stops')->first();
         $this->assertCount(1, $route->stops);
     }
+
+    #[Test]
+    public function materialize_template_solo_genera_para_la_plantilla_dada(): void
+    {
+        $a = $this->weeklyTemplate([1]); // lunes
+        $b = $this->weeklyTemplate([1]); // lunes, no debe tocarse
+
+        // fresh(): la factory omite `active` (default de DB), el modelo en memoria no lo
+        // trae hidratado. Los callers reales (service) siempre pasan `active` seteado.
+        $created = $this->service->materializeTemplate($a->fresh());
+
+        $this->assertSame(3, $created);
+        $this->assertSame(3, Route::withoutGlobalScope('operator')->where('template_id', $a->id)->count());
+        $this->assertSame(0, Route::withoutGlobalScope('operator')->where('template_id', $b->id)->count());
+    }
+
+    #[Test]
+    public function materialize_template_inactiva_no_genera(): void
+    {
+        // El batch filtra activas; el camino eager llama directo, así que la guarda
+        // de inactividad vive en el propio método (ADR-0030).
+        $template = RouteTemplate::factory()->inPlant($this->plant)->inactive()->create([
+            'recurrence' => ['freq' => 'weekly', 'days_of_week' => [1]],
+        ]);
+
+        $this->assertSame(0, $this->service->materializeTemplate($template));
+        $this->assertSame(0, Route::withoutGlobalScope('operator')->count());
+    }
 }

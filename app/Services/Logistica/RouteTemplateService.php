@@ -16,6 +16,10 @@ use Illuminate\Support\Facades\DB;
  */
 class RouteTemplateService
 {
+    public function __construct(
+        private readonly RouteMaterializationService $materializer,
+    ) {}
+
     /**
      * @return Collection<int, RouteTemplate>
      */
@@ -41,7 +45,7 @@ class RouteTemplateService
      */
     public function create(array $data): RouteTemplate
     {
-        return DB::transaction(function () use ($data) {
+        $template = DB::transaction(function () use ($data) {
             $template = RouteTemplate::create([
                 'plant_id' => $this->plantId($data['plant_uuid']),
                 'name' => $data['name'],
@@ -53,8 +57,14 @@ class RouteTemplateService
                 $this->replaceStops($template, $data['stops']);
             }
 
-            return $this->findForActiveOperator($template->uuid);
+            return $template;
         });
+
+        // Materialización eager (ADR-0030): las rutas del horizonte se generan en el acto,
+        // sin esperar a la corrida diaria de routes:materialize.
+        $this->materializer->materializeTemplate($template);
+
+        return $this->findForActiveOperator($template->uuid);
     }
 
     /**
@@ -73,6 +83,11 @@ class RouteTemplateService
             'active' => array_key_exists('active', $data) ? $data['active'] : $template->active,
         ]);
 
+        // Materialización eager (ADR-0030): cubre la reactivación (active false→true) y los
+        // días nuevos de la recurrencia. Idempotente y solo-agrega; no toca rutas ya
+        // materializadas (FR-014). Una plantilla que quedó inactiva no genera nada.
+        $this->materializer->materializeTemplate($template);
+
         return $this->findForActiveOperator($uuid);
     }
 
@@ -89,6 +104,11 @@ class RouteTemplateService
         $template = $this->findForActiveOperator($uuid);
 
         DB::transaction(fn () => $this->replaceStops($template, $stops));
+
+        // Materialización eager (ADR-0030): si la plantilla se creó sin paradas y recién
+        // ahora se le agregan, genera sus rutas. Idempotente: las fechas ya materializadas
+        // conservan sus paradas previas (FR-014).
+        $this->materializer->materializeTemplate($template);
 
         return $this->findForActiveOperator($uuid);
     }

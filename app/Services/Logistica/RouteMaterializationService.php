@@ -23,58 +23,82 @@ class RouteMaterializationService
     public const HORIZON_DAYS = 14;
 
     /**
-     * Genera las rutas draft de las plantillas activas dentro del horizonte desde
-     * `$from` (default hoy). Devuelve la cantidad de rutas creadas.
+     * Genera las rutas draft de TODAS las plantillas activas dentro del horizonte desde
+     * `$from` (default hoy). Lo usa el comando routes:materialize (batch diario).
+     * Devuelve la cantidad de rutas creadas.
      */
     public function materialize(?Carbon $from = null): int
     {
-        $from = ($from ?? Carbon::today())->copy()->startOfDay();
-        $created = 0;
-
         $templates = RouteTemplate::withoutGlobalScope('operator')
             ->where('active', true)
-            ->with('stops')
             ->get();
 
+        $created = 0;
+
         foreach ($templates as $template) {
-            $days = $template->recurrence['days_of_week'] ?? [];
+            $created += $this->materializeTemplate($template, $from);
+        }
 
-            for ($i = 0; $i <= self::HORIZON_DAYS; $i++) {
-                $date = $from->copy()->addDays($i);
+        return $created;
+    }
 
-                if (! in_array($date->dayOfWeekIso, $days, true)) {
-                    continue;
-                }
+    /**
+     * Materializa las rutas draft de UNA plantilla dentro del horizonte (ADR-0030).
+     * Acotado e idempotente: lo reusan tanto el batch como la materialización eager al
+     * crear/editar/reactivar la plantilla, por lo que es seguro llamarlo varias veces.
+     * Solo AGREGA rutas para fechas que aún no existen (unique template_id+scheduled_at);
+     * nunca toca rutas ya materializadas (FR-014). Una plantilla inactiva no genera nada.
+     */
+    public function materializeTemplate(RouteTemplate $template, ?Carbon $from = null): int
+    {
+        if (! $template->active) {
+            return 0;
+        }
 
-                $exists = Route::withoutGlobalScope('operator')
-                    ->where('template_id', $template->id)
-                    ->whereDate('scheduled_at', $date->toDateString())
-                    ->exists();
+        $from = ($from ?? Carbon::today())->copy()->startOfDay();
+        $days = $template->recurrence['days_of_week'] ?? [];
 
-                if ($exists) {
-                    continue;
-                }
+        // Recarga las paradas: el caller eager (syncStops) trae la relación ya cargada
+        // con el estado anterior al replace.
+        $template->load('stops');
 
-                DB::transaction(function () use ($template, $date) {
-                    $route = Route::create([
-                        'operator_id' => $template->operator_id,
-                        'plant_id' => $template->plant_id,
-                        'template_id' => $template->id,
-                        'scheduled_at' => $date->toDateString(),
-                    ]);
+        $created = 0;
 
-                    foreach ($template->stops as $stop) {
-                        RouteStop::create([
-                            'route_id' => $route->id,
-                            'sucursal_id' => $stop->sucursal_id,
-                            'sequence_order' => $stop->sequence_order,
-                            'estimated_duration_min' => $stop->estimated_duration_min,
-                        ]);
-                    }
-                });
+        for ($i = 0; $i <= self::HORIZON_DAYS; $i++) {
+            $date = $from->copy()->addDays($i);
 
-                $created++;
+            if (! in_array($date->dayOfWeekIso, $days, true)) {
+                continue;
             }
+
+            $exists = Route::withoutGlobalScope('operator')
+                ->where('template_id', $template->id)
+                ->whereDate('scheduled_at', $date->toDateString())
+                ->exists();
+
+            if ($exists) {
+                continue;
+            }
+
+            DB::transaction(function () use ($template, $date) {
+                $route = Route::create([
+                    'operator_id' => $template->operator_id,
+                    'plant_id' => $template->plant_id,
+                    'template_id' => $template->id,
+                    'scheduled_at' => $date->toDateString(),
+                ]);
+
+                foreach ($template->stops as $stop) {
+                    RouteStop::create([
+                        'route_id' => $route->id,
+                        'sucursal_id' => $stop->sucursal_id,
+                        'sequence_order' => $stop->sequence_order,
+                        'estimated_duration_min' => $stop->estimated_duration_min,
+                    ]);
+                }
+            });
+
+            $created++;
         }
 
         return $created;
