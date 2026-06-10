@@ -32,6 +32,8 @@
 | ADR-0026 | Layout mobile-first dedicado para el Recolector, separado del AppShell | Propuesta |
 | ADR-0027 | Librería de generación de PDF del troquel — barryvdh/laravel-dompdf | Propuesta |
 | ADR-0028 | Asignación de roles a usuarios por el Administrativo (scope operador) | Propuesta |
+| ADR-0029 | Ejecución del scheduler y los workers de cola en producción (cron en VM) | Propuesta |
+| ADR-0030 | Materialización eager de RouteTemplate al crear/editar (complemento del scheduler) | Propuesta |
 
 ## Reglas
 
