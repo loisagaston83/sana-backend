@@ -130,23 +130,24 @@ CACHE_STORE=file
 - No reproducir contenido de skills en otros archivos. Si una skill ya cubre un tema, referenciala.
 
 <!-- SPECKIT START -->
-Feature activa: **004-pwa-recolector-pickup** (`feature/SANA-4-pwa-recolector`)
-Phase 1 (Design & Contracts) completada.
+Estado de features (rama `integration/local-latest`):
 
-Decisiones de diseño: ADR-0006 (PWA offline-first), ADR-0007 (UUIDs cliente), ADR-0025 (acceso móvil
-HTTPS + cookie-based), ADR-0026 (shell mobile-first), ADR-0027 (PDF del troquel = barryvdh/laravel-dompdf),
-flujo `flujos/sana-4-pwa-recolector.md` (F1–F5). Constitution Check sin gates abiertos.
+- **SANA-1** (`001-auth-multi-tenant`) — implementada. Auth + multi-tenant + datos maestros y
+  gestión de usuarios (alta con rol y asignación de rol por el Administrativo, ADR-0028).
+- **SANA-3** (`003-rutas-planificacion`) — implementada (dominio Logística: rutas, plantillas
+  recurrentes, solicitudes bajo demanda).
+- **SANA-4** (`004-pwa-recolector-pickup`) — **implementada (back F1–F5 + PWA del Recolector en el
+  front)**. Back: ruta del día del chofer, sync idempotente de pickups, attachments, cancelación,
+  troquel PDF (DomPDF) y correcciones con segregación de funciones. Familia de tablas Pickup
+  migrada; dominio en `App\Services\Trazabilidad`; suite de tests en `tests/{Feature,Unit}/**/Trazabilidad/`.
+- **SANA-5** (recepción en planta, rol Operador) y **SANA-9** (portal del Generador) — integradas en
+  esta rama (rutas en `routes/api.php`, dominios `App\Services\Planta` / `App\Services\Portal`).
 
-Artefactos de diseño en `.specify/specs/004-pwa-recolector-pickup/`:
-- `plan.md` — plan técnico, Constitution Check, estructura (dominio `App\Services\Trazabilidad` + PWA front)
-- `research.md` — decisiones consolidadas (§A–§I)
-- `data-model.md` — familia Pickup (pickups, pickup_items, pickup_attachments, pickup_corrections, pickup_tags, pickup_code_sequences) con UUID de cliente
-- `contracts/` — chofer-ruta (F1), pickups-sync, correcciones
-- `quickstart.md` — setup back+front (PWA/HTTPS) + flujo de validación
-- `tasks.md` — 57 tareas (T001-T057) por user story, back-first; MVP = US1 (ruta del día) + US2 (troquel)
+Decisiones de diseño SANA-4: ADR-0006 (PWA offline-first), ADR-0007 (UUIDs cliente), ADR-0025 (acceso
+móvil HTTPS + cookie-based), ADR-0026 (shell mobile-first), ADR-0027 (PDF del troquel =
+barryvdh/laravel-dompdf), ADR-0028 (asignación de roles). Flujo `flujos/sana-4-pwa-recolector.md` (F1–F5).
 
-Próximo paso: implementación back-first (Phase 2 Foundational → US1 F1 → US2 troquel).
-
-Features previas: SANA-1 (`001-auth-multi-tenant`), SANA-3 (`003-rutas-planificacion`) — artefactos en
-sus carpetas de `.specify/specs/`.
+Artefactos de diseño por feature en `.specify/specs/`. SANA-4: `004-pwa-recolector-pickup/`
+(plan, research, data-model con la familia Pickup, contracts chofer-ruta/pickups-sync/correcciones,
+quickstart, tasks).
 <!-- SPECKIT END -->
