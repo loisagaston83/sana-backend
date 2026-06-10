@@ -4,9 +4,10 @@ Documento funcional (no técnico) para el rol **Administrativo** de SANA. Explic
 que ve hoy y el flujo completo para planificar una ruta de recolección de residuos patogénicos y
 dejarla disponible para el chofer.
 
-> Alcance: refleja lo implementado a la fecha (SANA-1/2 + SANA-3). La **pantalla del chofer** (donde
-> efectivamente "ve" su ruta en el celular) es la **PWA del Recolector — SANA-4**, todavía en
-> construcción. Al final se aclara qué parte del flujo ya está y qué falta.
+> Alcance: refleja lo implementado a la fecha — SANA-1/2/3, la **gestión de usuarios** (alta y
+> asignación de rol, §2) y SANA-4 (troquel y correcciones en el back-office + la **PWA del
+> Recolector**, la app del chofer, ya construida). Esta guía cubre lo que hace el **Administrativo**;
+> el detalle de la app del chofer se resume en §7.
 
 ---
 
@@ -21,7 +22,7 @@ menú lateral muestra:
 | Sección | Ítem | Para qué sirve |
 |---|---|---|
 | **Inicio** | — | Pantalla de entrada del back-office |
-| **Gestión** | Usuarios | Alta/edición de usuarios del operador |
+| **Gestión** | Usuarios | Alta, listado y **asignación de rol** de los usuarios del operador (detalle en §2) |
 | | Generadores | Clientes que generan residuos (hospitales, clínicas, labs). Incluye sus **sucursales** (puntos de retiro) |
 | | Flota → Vehículos | Camiones del operador (capacidad, tipos de residuo habilitados, vencimientos CAA/seguro/VTV) |
 | | Flota → Choferes | Recolectores del operador (licencia, vínculo con un usuario para login) |
@@ -35,7 +36,55 @@ menú lateral muestra:
 
 ---
 
-## 2. Concepto: qué es una "ruta" y su ciclo de vida
+## 2. Gestión → Usuarios: alta y asignación de rol
+
+Desde **Gestión → Usuarios** el Administrativo administra los usuarios de **su** operador.
+Hoy hay tres acciones: **ver el listado**, **dar de alta** y **cambiar el rol**.
+
+### 2.1 Listado
+Muestra los usuarios que pertenecen al operador, cada uno con el **rol** que tiene en
+este operador y su estado (activo / pendiente de activación).
+
+### 2.2 Alta de usuario
+1. Completás **nombre**, **email** y **rol**.
+2. **No definís una contraseña**: el usuario nace en estado **"pendiente de activación"** y
+   el sistema le envía un **email de activación** para que él mismo defina su contraseña y
+   active la cuenta.
+3. Queda como **miembro activo del operador** con el rol elegido.
+
+> Acá se da de alta, por ejemplo, el **usuario que después se vincula a un Chofer
+> (Recolector)** para que pueda loguearse en su app (ver Precondiciones, punto 4).
+
+### 2.3 Cambiar el rol de un usuario
+Le podés cambiar el rol a un usuario del operador. El rol nuevo **reemplaza** al anterior:
+un usuario tiene **un solo rol por operador** (no se acumulan).
+
+### 2.4 Qué roles puede asignar el Administrativo
+La lista es **cerrada** (vale tanto para el alta como para el cambio de rol):
+
+| Puede asignar | No puede asignar |
+|---|---|
+| Recolector · Operador · Gerencia · Generador | Administrativo · super-admin |
+
+- El Administrativo **no puede crear ni convertir a nadie en Administrativo** ni en
+  super-admin. El alta de un nuevo Administrativo la hace un perfil de plataforma, no esta
+  pantalla.
+- Si se intenta asignar un rol fuera de la lista, el sistema lo **rechaza**.
+
+### 2.5 Reglas clave a recordar
+- **Un rol por usuario por operador**: asignar reemplaza, no suma.
+- **No podés cambiarte el rol a vos mismo** (evita auto-elevarte o quedarte sin acceso).
+- Solo operás sobre usuarios **de tu operador**.
+- Cada cambio queda **auditado**.
+- La visibilidad de cada acción es **por permiso**: listar (`user.view`), alta
+  (`user.create`), cambio de rol (`role.assign`).
+
+> Nota: por ahora **no** se editan los datos del usuario (nombre/email) desde esta pantalla;
+> las acciones disponibles son **alta**, **listado** y **asignación de rol**.
+
+---
+
+## 3. Concepto: qué es una "ruta" y su ciclo de vida
 
 Una **Ruta** es la hoja de ruta de **un día**: una planta destino, un chofer y un vehículo asignados,
 y una lista ordenada de **paradas** (las sucursales de los generadores a visitar).
@@ -54,7 +103,7 @@ Borrador → Publicada → En curso → Completada → Cerrada
 
 ---
 
-## 3. Precondiciones (datos maestros, en "Gestión")
+## 4. Precondiciones (datos maestros, en "Gestión")
 
 Antes de planificar, tienen que existir y estar en regla (si no, la publicación se bloquea):
 
@@ -69,7 +118,7 @@ Antes de planificar, tienen que existir y estar en regla (si no, la publicación
 
 ---
 
-## 4. Flujo principal: planificar y publicar la ruta del día
+## 5. Flujo principal: planificar y publicar la ruta del día
 
 Menú **Planificación → Rutas**.
 
@@ -91,9 +140,9 @@ Si una validación falla, el sistema lo indica (p. ej. "CAA vencido", "falta cho
 
 ---
 
-## 5. Variantes según el tipo de operación
+## 6. Variantes según el tipo de operación
 
-### 5.a Rutas recurrentes (≈70% de la operación) — "Plantillas"
+### 6.a Rutas recurrentes (≈70% de la operación) — "Plantillas"
 
 Menú **Planificación → Plantillas**.
 
@@ -104,7 +153,7 @@ Menú **Planificación → Plantillas**.
    apta se **publica sola** al entrar en la ventana de las 24h previas a su ejecución (bloqueo
    automático).
 
-### 5.b Recolección bajo demanda (≈30%) — "Solicitudes"
+### 6.b Recolección bajo demanda (≈30%) — "Solicitudes"
 
 Menú **Planificación → Solicitudes**.
 
@@ -113,30 +162,44 @@ Menú **Planificación → Solicitudes**.
 
 ---
 
-## 6. Qué pasa del lado del chofer (y qué falta)
+## 7. Qué pasa del lado del chofer
 
-- **Ya implementado (back-office):** todo el flujo de arriba. Al publicar la ruta con el chofer
-  asignado, el sistema la deja **disponible para ese chofer** (permiso `route.view_own`).
-- **Pendiente (SANA-4 — PWA del Recolector):** la **pantalla en la que el chofer efectivamente ve y
-  ejecuta su ruta** desde el celular (offline, con registro del retiro y el troquel digital). Es la
-  pieza que **cierra** la frase "el chofer visualiza la ruta". Hoy el back ya expone el permiso y la
-  ruta queda asignada; la app del chofer se construye en SANA-4.
+- **Back-office (lo de arriba):** al publicar la ruta con el chofer asignado, el sistema la deja
+  **disponible para ese chofer** (permiso `route.view_own`).
+- **PWA del Recolector (SANA-4) — ya implementada:** la app del chofer (mobile-first, offline) ya
+  está construida. El chofer puede:
+  - **ver su ruta del día** y sus paradas en orden, incluso **sin señal** (la ruta se cachea en el
+    celular);
+  - **registrar la recolección** en cada parada: marcar llegada con **GPS**, elegir etiqueta del
+    talonario y responsable, cargar ítems (tipo de residuo, bolsas, peso), sacar **foto** y tomar la
+    **firma** del responsable;
+  - **cancelar una parada** con motivo (no emite troquel);
+  - trabajar **offline-first**: cada captura se guarda en el celular y se **sincroniza sola** al
+    volver la señal; reintento idempotente (no duplica) y aviso si quedan capturas sin subir hace
+    +24 h.
+- **Sobre el troquel:** el chofer **no ve el troquel** en su app — al completar la recolección se
+  confirma el registro y el **troquel (PDF) lo emite el back de forma asíncrona**. La **descarga del
+  troquel** y las **correcciones post-firma** (con segregación de funciones: quien aprueba ≠ quien la
+  pidió) son del lado back-office/portal y ya tienen endpoint.
 
 **Resumen de la cadena:**
 
 ```
-Administrativo: planifica → asigna chofer + vehículo → publica  ✅ (hecho)
+Administrativo: planifica → asigna chofer + vehículo → publica         ✅ (hecho)
         │
         ▼
-Ruta publicada y asignada al chofer (route.view_own)            ✅ (hecho)
+Ruta publicada y asignada al chofer (route.view_own)                   ✅ (hecho)
         │
         ▼
-Chofer: abre la PWA y ve su ruta del día                        ⏳ SANA-4 (pendiente)
+Chofer: abre la PWA, ve su ruta y registra el retiro (offline)         ✅ (hecho)
+        │
+        ▼
+Troquel (PDF) emitido por el back; descarga desde back-office/portal   ✅ (hecho)
 ```
 
 ---
 
-## 7. Reglas clave a recordar
+## 8. Reglas clave a recordar
 
 - La ruta **sólo se edita en Borrador**. Una vez publicada, queda bloqueada.
 - **CAA vencido bloquea la publicación** (tanto del operador como de los generadores de las paradas).
